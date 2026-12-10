@@ -1,0 +1,143 @@
+/* ================= Escenas pixel art ================= */
+.px-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.px-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Parallax: --py lo escribe JS (px desplazados), --depth lo pone cada capa. */
+  transform: translate3d(0, calc(var(--py, 0) * var(--depth, 0) * 1px), 0);
+}
+
+.px-anim {
+  transform-box: fill-box;
+}
+
+/* Dentro del SVG, 1px = 1 píxel de la escena. steps() hace que todo se mueva
+   píxel a píxel, como en una consola: nada de bordes difuminados. */
+.px-drift-slow {
+  animation: px-drift 96s steps(24) infinite alternate;
+}
+
+.px-drift {
+  animation: px-drift 64s steps(24) infinite alternate-reverse;
+}
+
+@keyframes px-drift {
+  from {
+    transform: translateX(-12px);
+  }
+  to {
+    transform: translateX(12px);
+  }
+}
+
+.px-sway {
+  transform-origin: 50% 100%;
+  animation: px-sway 3.2s steps(3, jump-none) infinite alternate;
+}
+
+@keyframes px-sway {
+  from {
+    transform: skewX(-9deg);
+  }
+  to {
+    transform: skewX(9deg);
+  }
+}
+
+.px-snow {
+  animation: px-snow 16s steps(80) infinite;
+}
+
+@keyframes px-snow {
+  to {
+    transform: translateY(var(--px-h, 120px));
+  }
+}
+
+.px-smoke {
+  transform-origin: 50% 50%;
+  animation: px-smoke 7.8s steps(14) infinite;
+}
+
+@keyframes px-smoke {
+  0% {
+    transform: translate(0, 6px) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(10px, -30px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+.px-shimmer {
+  animation: px-shimmer 3.6s steps(3) infinite alternate;
+}
+
+@keyframes px-shimmer {
+  to {
+    transform: translateX(3px);
+  }
+}
+
+.px-rays {
+  animation: px-rays 9s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes px-rays {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.px-scene[data-paused] .px-anim {
+  animation-play-state: paused;
+}
+
+.px-scene--still .px-anim {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-anim {
+    animation: none !important;
+  }
+  .px-layer {
+    transform: none !important;
+  }
+}
+
+/* ================= Borde de terreno ================= */
+.terrain-edge {
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: clamp(14px, 2.2vw, 28px);
+  pointer-events: none;
+}
+
+.terrain-edge--bottom {
+  bottom: -1px;
+}
+
+.terrain-edge--top {
+  top: -1px;
+  transform: scaleY(-1);
+}
+
+.pixel-icon {
+  image-rendering: pixelated;
+}

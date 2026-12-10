@@ -1,0 +1,161 @@
+import { buildSeed, type SeedData } from '../seed';
+import type { Match, Post, SessionUser } from '../types';
+import type { AuthGateway, Backend, DemoAccount, LeagueRepository } from './types';
+
+/**
+ * Modo demo: los datos de ejemplo viven en memoria y lo que publiques se guarda en
+ * localStorage, así puedes probar todo el flujo sin crear un proyecto de Firebase.
+ */
+const STORAGE_KEY = 'hierba-alta-demo-v1';
+const SESSION_KEY = 'hierba-alta-demo-session';
+const LATENCY = 260;
+
+type Stored = { posts: Post[]; matches: Match[] };
+
+function revive(stored: Stored): Stored {
+  const d = (v: unknown) => (v ? new Date(v as string) : null);
+  return {
+    posts: stored.posts.map((p) => ({ ...p, createdAt: d(p.createdAt)!, updatedAt: d(p.updatedAt)!, publishedAt: d(p.publishedAt) })),
+    matches: stored.matches.map((m) => ({ ...m, playedAt: d(m.playedAt)! })),
+  };
+}
+
+function load(): SeedData {
+  const seed = buildSeed();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return { ...seed, ...revive(JSON.parse(raw)) };
+  } catch {
+    /* datos corruptos: volvemos a la semilla */
+  }
+  return seed;
+}
+
+const wait = (ms = LATENCY) => new Promise((r) => setTimeout(r, ms));
+
+function createStore() {
+  let state = load();
+  const listeners = new Set<() => void>();
+  return {
+    get: () => state,
+    set(patch: Partial<SeedData>) {
+      state = { ...state, ...patch };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ posts: state.posts, matches: state.matches }));
+      } catch {
+        /* sin espacio o modo privado: seguimos en memoria */
+      }
+      listeners.forEach((l) => l());
+    },
+    listen(l: () => void) {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+  };
+}
+
+export function resetDemoData() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+export function createDemoBackend(): Backend {
+  const store = createStore();
+  const watch = <T,>(select: (s: SeedData) => T, cb: (v: T) => void) => {
+    // Simula la primera carga de red para que los estados de carga se vean y se prueben.
+    const t = setTimeout(() => cb(select(store.get())), LATENCY);
+    const off = store.listen(() => cb(select(store.get())));
+    return () => { clearTimeout(t); off(); };
+  };
+  const uid = () => `demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+  const repo: LeagueRepository = {
+    mode: 'demo',
+    subscribePlayers: (cb) => watch((s) => s.players, cb),
+    subscribeTournaments: (cb) => watch((s) => s.tournaments, cb),
+    subscribeMatches: (cb) => watch((s) => s.matches, cb),
+    subscribePosts: ({ includeUnpublished }, cb) =>
+      watch((s) => (includeUnpublished ? s.posts : s.posts.filter((p) => p.status === 'published')), cb),
+
+    async createPost(input, author: SessionUser) {
+      await wait();
+      const now = new Date();
+      const post: Post = {
+        ...input,
+        id: uid(),
+        authorUid: author.uid,
+        authorName: author.displayName,
+        createdAt: now,
+        updatedAt: now,
+        publishedAt: input.status === 'published' ? now : null,
+      };
+      store.set({ posts: [post, ...store.get().posts] });
+      return post.id;
+    },
+    async updatePost(id, input, previous) {
+      await wait();
+      const now = new Date();
+      store.set({
+        posts: store.get().posts.map((p) =>
+          p.id === id
+            ? { ...p, ...input, updatedAt: now, publishedAt: previous.publishedAt ?? (input.status === 'published' ? now : null) }
+            : p,
+        ),
+      });
+    },
+    async setPostStatus(post, status) {
+      await wait();
+      const { id, title, excerpt, body, category, pinned, tournamentId, matchId } = post;
+      await repo.updatePost(id, { title, excerpt, body, category, pinned, tournamentId, matchId, status }, post);
+    },
+    async deletePost(id) {
+      await wait();
+      store.set({ posts: store.get().posts.filter((p) => p.id !== id) });
+    },
+    async createMatch(input, author) {
+      await wait();
+      const match: Match = {
+        ...input,
+        id: uid(),
+        winnerId: input.scoreA > input.scoreB ? input.playerAId : input.playerBId,
+        createdBy: author.uid,
+      };
+      store.set({ matches: [match, ...store.get().matches] });
+      return match.id;
+    },
+  };
+
+  const accounts: DemoAccount[] = store.get().players.map((p) => ({ uid: `demo-${p.id}`, displayName: p.name, playerId: p.id }));
+  const sessionListeners = new Set<(u: SessionUser | null) => void>();
+  const toSession = (a: DemoAccount | null): SessionUser | null =>
+    a && { uid: a.uid, displayName: a.displayName, photoURL: null, member: { uid: a.uid, displayName: a.displayName, playerId: a.playerId, role: 'admin' } };
+  const readSession = () => {
+    const id = localStorage.getItem(SESSION_KEY);
+    return accounts.find((a) => a.uid === id) ?? null;
+  };
+  const emit = () => sessionListeners.forEach((l) => l(toSession(readSession())));
+
+  const auth: AuthGateway = {
+    mode: 'demo',
+    demoAccounts: accounts,
+    subscribe(cb) {
+      sessionListeners.add(cb);
+      cb(toSession(readSession()));
+      return () => sessionListeners.delete(cb);
+    },
+    async signInWithGoogle() {
+      throw new Error('El acceso con Google necesita configurar Firebase. En modo demo, entra como uno de los entrenadores.');
+    },
+    async signInAsDemo(account) {
+      await wait(180);
+      localStorage.setItem(SESSION_KEY, account.uid);
+      emit();
+    },
+    async signOut() {
+      localStorage.removeItem(SESSION_KEY);
+      emit();
+    },
+  };
+
+  return { repo, auth };
+}

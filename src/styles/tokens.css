@@ -1,0 +1,62 @@
+:root {
+  /* Cielo */
+  --sky-900: #1b4596;
+  --sky-800: #2558b8;
+  --sky-600: #3b78d6;
+  --sky-400: #78aeec;
+  --sky-100: #dceafb;
+  /* Pradera */
+  --grass-900: #22502a;
+  --grass-800: #2c6233;
+  --grass-600: #4e9f48;
+  --grass-400: #6cb85a;
+  --grass-100: #e1f0da;
+  /* Superficies: blanco verdoso frío, nada de crema */
+  --paper: #f3f6f1;
+  --surface: #ffffff;
+  --sunken: #e9eee7;
+  --line: #dce3da;
+  --line-strong: #c2cdbf;
+  /* Tinta */
+  --ink: #16202b;
+  --ink-2: #3a4653;
+  --ink-3: #5b6875;
+  /* Girasol: resaltes, primer puesto, selección */
+  --sun: #f5c33b;
+  --sun-200: #fce8a8;
+  --sun-ink: #5c4300;
+  /* Semántica */
+  --win: #1f7a45;
+  --win-bg: #dcf0e2;
+  --loss: #b63a29;
+  --loss-bg: #fae3de;
+
+  --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-pixel: 'Pixelify Sans', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Escala tipográfica (cuarta justa aproximada sobre 17px) */
+  --fs-xs: 0.8125rem;
+  --fs-s: 0.9375rem;
+  --fs-m: 1.0625rem;
+  --fs-l: 1.3125rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(1.75rem, 1.25rem + 1.6vw, 2.375rem);
+  --fs-3xl: clamp(2.125rem, 1.3rem + 3vw, 3.5rem);
+  --fs-hero: clamp(2.5rem, 1.2rem + 4.6vw, 4.75rem);
+
+  --r-s: 6px;
+  --r-m: 10px;
+  --r-l: 16px;
+  --r-pill: 999px;
+
+  --shadow-float: 0 1px 2px rgb(22 32 43 / 0.06), 0 14px 34px -16px rgb(22 32 43 / 0.32);
+  --shadow-lift: 0 2px 4px rgb(22 32 43 / 0.06), 0 22px 44px -18px rgb(22 32 43 / 0.38);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --header-h: 64px;
+  --container: 1160px;
+  --gutter: clamp(16px, 4vw, 32px);
+}

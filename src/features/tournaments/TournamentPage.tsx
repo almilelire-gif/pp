@@ -1,0 +1,120 @@
+import { useMemo } from 'react';
+import { Link, useParams } from 'react-router';
+import { LeagueGraph } from '../../components/graph/LeagueGraph';
+import { PixelScene } from '../../components/pixel/PixelScene';
+import { TerrainEdge } from '../../components/pixel/TerrainEdge';
+import { Avatar } from '../../components/ui/Avatar';
+import { FormDots } from '../../components/ui/Score';
+import { EmptyState, Loading } from '../../components/ui/States';
+import { useLeague } from '../../data/LeagueProvider';
+import { computeStandings } from '../../data/standings';
+import { categoryLabel } from '../../data/types';
+import { formatDate, formatWeekday } from '../../lib/format';
+
+const STATUS = { live: 'En juego', finished: 'Terminado', upcoming: 'Próximamente' } as const;
+
+export default function TournamentPage() {
+  const { id } = useParams();
+  const { tournaments, matches, players, playersById, posts, ready } = useLeague();
+  const t = tournaments.find((x) => x.id === id);
+  const tMatches = useMemo(() => matches.filter((m) => m.tournamentId === id), [matches, id]);
+  const group = useMemo(() => computeStandings(tMatches.filter((m) => m.stage === 'grupo'), players), [tMatches, players]);
+
+  if (!ready.tournaments) return <div className="page-loading"><Loading /></div>;
+  if (!t) {
+    return (
+      <section className="container narrow section-pad page-offset">
+        <EmptyState title="Este torneo no existe" action={<Link to="/torneos" className="btn btn--primary">Ver todos los torneos</Link>} />
+      </section>
+    );
+  }
+
+  const winner = t.winnerId ? playersById.get(t.winnerId) : null;
+  const related = posts.filter((p) => p.tournamentId === t.id && p.status === 'published');
+
+  return (
+    <>
+      <header className={`t-hero t-hero--${t.biome}`}>
+        <PixelScene biome={t.biome} seed={t.edition * 101} w={320} h={120} horizon={0.68} tree={t.biome === "meadow" ? "right" : false} clearLeft parallax className="t-hero__scene" />
+        <div className="container t-hero__content">
+          <p className="t-hero__kicker">
+            Edición {t.edition}, {t.season}
+          </p>
+          <h1 className="t-hero__title">{t.name}</h1>
+          <p className="t-hero__meta">
+            <span className={`status status--${t.status}`}>{STATUS[t.status]}</span>
+            <span>{t.format}</span>
+            <span>Desde el {formatDate(t.startDate)}</span>
+          </p>
+        </div>
+        <TerrainEdge side="bottom" seed={t.edition + 30} />
+      </header>
+
+      <section className="container section-pad t-body">
+        <div className="t-intro">
+          <p className="t-intro__text">{t.description}</p>
+          <div className="t-intro__facts">
+            {winner ? (
+              <div className="fact">
+                <span className="fact__label">Campeón</span>
+                <span className="fact__value"><Avatar player={winner} size="s" /> {winner.name}</span>
+              </div>
+            ) : t.nextMatchAt ? (
+              <div className="fact">
+                <span className="fact__label">{t.nextMatchLabel ?? 'Próximo combate'}</span>
+                <span className="fact__value">{formatWeekday(t.nextMatchAt)}</span>
+              </div>
+            ) : null}
+            <div className="fact">
+              <span className="fact__label">Combates jugados</span>
+              <span className="fact__value">{tMatches.length}</span>
+            </div>
+          </div>
+        </div>
+
+        {tMatches.length > 0 ? <LeagueGraph tournament={t} /> : <EmptyState title="Aún no se ha jugado ningún combate">El cuadro aparecerá con el primer resultado.</EmptyState>}
+
+        <div className="t-grid">
+          <div>
+            <h2 className="section__title section__title--s">Liguilla</h2>
+            <ol className="group-list panel">
+              {group.map((r) => (
+                <li key={r.playerId} className={`group-list__row${r.rank <= 4 ? ' is-qualified' : ''}`}>
+                  <span className="group-list__rank">{r.rank}</span>
+                  <Avatar player={playersById.get(r.playerId)} size="s" />
+                  <span className="group-list__name">{playersById.get(r.playerId)?.name}</span>
+                  <FormDots form={r.form} />
+                  <span className="group-list__rec">{r.wins}-{r.losses}</span>
+                  <span className="group-list__pts">{r.points}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="muted">Los cuatro primeros pasan a semifinales.</p>
+            <div className="actions">
+              <Link to={`/combates?torneo=${t.id}`} className="btn btn--primary btn--s">Ver los {tMatches.length} combates</Link>
+              <Link to={`/clasificacion?torneo=${t.id}`} className="btn btn--ghost btn--s">Clasificación de la edición</Link>
+            </div>
+          </div>
+          <div>
+            <h2 className="section__title section__title--s">Novedades de esta edición</h2>
+            {related.length ? (
+              <ul className="related-list">
+                {related.map((p) => (
+                  <li key={p.id}>
+                    <Link to={`/novedades/${p.id}`} className="related-list__item panel">
+                      <span className={`cat cat--${p.category}`}>{categoryLabel(p.category)}</span>
+                      <span className="related-list__title">{p.title}</span>
+                      <span className="muted">{formatDate(p.publishedAt ?? p.createdAt)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">Nadie ha escrito todavía sobre esta edición.</p>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

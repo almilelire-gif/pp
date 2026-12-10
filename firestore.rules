@@ -1,0 +1,99 @@
+rules_version = '2';
+
+// Modelo de permisos de la liga:
+// - Cualquiera (sin cuenta) puede leer jugadores, torneos, combates y novedades publicadas.
+// - Solo los miembros (doc en /members/{uid}) pueden publicar novedades y registrar combates.
+// - Los admins (members/{uid}.role == "admin") gestionan miembros, jugadores y torneos,
+//   y pueden editar o borrar cualquier novedad o combate.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function memberDoc() {
+      return /databases/$(database)/documents/members/$(request.auth.uid);
+    }
+    function isMember() {
+      return signedIn() && exists(memberDoc());
+    }
+    function isAdmin() {
+      return isMember() && get(memberDoc()).data.role == 'admin';
+    }
+    function isStr(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // ---------- Miembros (lista de amigos con permiso de escritura) ----------
+    match /members/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isMember());
+      allow write: if isAdmin();
+    }
+
+    // ---------- Jugadores ----------
+    match /players/{playerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Torneos / ediciones ----------
+    match /tournaments/{tournamentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Combates ----------
+    function validMatch(d) {
+      return d.keys().hasAll(['tournamentId', 'round', 'playedAt', 'playerAId', 'playerBId',
+                              'scoreA', 'scoreB', 'winnerId', 'format', 'teamA', 'teamB'])
+        && isStr(d.tournamentId, 1, 80)
+        && isStr(d.round, 1, 40)
+        && d.playedAt is timestamp
+        && isStr(d.playerAId, 1, 80) && isStr(d.playerBId, 1, 80)
+        && d.playerAId != d.playerBId
+        && d.scoreA is int && d.scoreB is int
+        && d.scoreA >= 0 && d.scoreA <= 9 && d.scoreB >= 0 && d.scoreB <= 9
+        && d.scoreA != d.scoreB
+        && d.winnerId == (d.scoreA > d.scoreB ? d.playerAId : d.playerBId)
+        && d.teamA is list && d.teamA.size() <= 6
+        && d.teamB is list && d.teamB.size() <= 6
+        && (!('notes' in d) || isStr(d.notes, 0, 2000));
+    }
+
+    match /matches/{matchId} {
+      allow read: if true;
+      allow create: if isMember() && validMatch(request.resource.data)
+                    && request.resource.data.createdBy == request.auth.uid;
+      allow update: if isMember() && validMatch(request.resource.data)
+                    && request.resource.data.createdBy == resource.data.createdBy
+                    && (resource.data.createdBy == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Novedades / crónicas ----------
+    function validPost(d) {
+      return d.keys().hasAll(['title', 'excerpt', 'body', 'category', 'status',
+                              'authorUid', 'authorName', 'createdAt', 'updatedAt'])
+        && isStr(d.title, 3, 140)
+        && isStr(d.excerpt, 0, 280)
+        && isStr(d.body, 1, 20000)
+        && d.category in ['anuncio', 'cronica', 'normativa', 'resultado']
+        && d.status in ['published', 'draft', 'archived']
+        && isStr(d.authorName, 1, 60)
+        && d.updatedAt == request.time;
+    }
+
+    match /posts/{postId} {
+      // Las publicadas son públicas; borradores y archivadas solo para miembros.
+      allow read: if resource.data.status == 'published' || isMember();
+      allow create: if isMember() && validPost(request.resource.data)
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.createdAt == request.time;
+      allow update: if isMember() && validPost(request.resource.data)
+                    && request.resource.data.authorUid == resource.data.authorUid
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && (resource.data.authorUid == request.auth.uid || isAdmin());
+      allow delete: if isMember() && (resource.data.authorUid == request.auth.uid || isAdmin());
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "liga-hierba-alta",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Web de la liga Pokémon de la pandilla: crónicas, historial de combates y clasificación, sobre Firebase.",
+  "scripts": {
+    "dev": "vite",
+    "dev:emu": "vite --mode emulators",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "emulators": "npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-hierba-alta --import=.emulator-data --export-on-exit",
+    "seed": "tsx scripts/seed.ts",
+    "seed:emu": "tsx scripts/seed.ts --emulators",
+    "test:rules": "tsx scripts/check-rules.ts",
+    "deploy": "npm run build && npx -y firebase-tools@14 deploy --only hosting,firestore"
+  },
+  "dependencies": {
+    "firebase": "^12.19.0",
+    "react": "^19.1.10",
+    "react-dom": "^19.1.10",
+    "react-router": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "firebase-admin": "^13.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
+  }
+}

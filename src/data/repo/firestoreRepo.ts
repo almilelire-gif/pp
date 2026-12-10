@@ -1,0 +1,228 @@
+import { initializeApp } from 'firebase/app';
+import {
+  GoogleAuthProvider,
+  connectAuthEmulator,
+  getAuth,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+} from 'firebase/auth';
+import {
+  Timestamp,
+  addDoc,
+  collection,
+  connectFirestoreEmulator,
+  deleteDoc,
+  doc,
+  initializeFirestore,
+  onSnapshot,
+  orderBy,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
+  type DocumentData,
+  type Query,
+  type QueryDocumentSnapshot,
+} from 'firebase/firestore';
+import { firebaseConfig, useEmulators } from '../../lib/firebase';
+import type { Match, Member, Player, Post, PostInput, SessionUser, Tournament } from '../types';
+import type { AuthGateway, Backend, LeagueRepository, OnError } from './types';
+
+/*
+ * Colecciones en Firestore:
+ *   players/{playerId}         Player (sin id)
+ *   tournaments/{tournamentId} Tournament (fechas como Timestamp)
+ *   matches/{matchId}          Match (playedAt como Timestamp)
+ *   posts/{postId}             Post (createdAt/updatedAt/publishedAt como Timestamp)
+ *   members/{uid}              Member: quién puede publicar y con qué rol
+ */
+
+const toDate = (v: unknown): Date | null => (v instanceof Timestamp ? v.toDate() : v instanceof Date ? v : null);
+
+// `estimate` evita fechas nulas en el instante entre escribir y que el servidor confirme.
+const read = (s: QueryDocumentSnapshot<DocumentData>) => ({ id: s.id, ...s.data({ serverTimestamps: 'estimate' }) });
+
+const toPlayer = (s: QueryDocumentSnapshot<DocumentData>): Player => {
+  const d = read(s) as Player;
+  return { ...d, motto: d.motto ?? '' };
+};
+
+const toTournament = (s: QueryDocumentSnapshot<DocumentData>): Tournament => {
+  const d = read(s) as Record<string, unknown>;
+  return {
+    ...(d as unknown as Tournament),
+    startDate: toDate(d.startDate) ?? new Date(0),
+    endDate: toDate(d.endDate),
+    nextMatchAt: toDate(d.nextMatchAt),
+    nextMatchLabel: (d.nextMatchLabel as string) ?? null,
+    winnerId: (d.winnerId as string) ?? null,
+    rules: (d.rules as Tournament['rules']) ?? [],
+  };
+};
+
+const toMatch = (s: QueryDocumentSnapshot<DocumentData>): Match => {
+  const d = read(s) as Record<string, unknown>;
+  return {
+    ...(d as unknown as Match),
+    playedAt: toDate(d.playedAt) ?? new Date(0),
+    teamA: (d.teamA as string[]) ?? [],
+    teamB: (d.teamB as string[]) ?? [],
+    notes: (d.notes as string) ?? '',
+  };
+};
+
+const toPost = (s: QueryDocumentSnapshot<DocumentData>): Post => {
+  const d = read(s) as Record<string, unknown>;
+  return {
+    ...(d as unknown as Post),
+    pinned: Boolean(d.pinned),
+    excerpt: (d.excerpt as string) ?? '',
+    tournamentId: (d.tournamentId as string) ?? null,
+    matchId: (d.matchId as string) ?? null,
+    createdAt: toDate(d.createdAt) ?? new Date(),
+    updatedAt: toDate(d.updatedAt) ?? new Date(),
+    publishedAt: toDate(d.publishedAt),
+  };
+};
+
+function listen<T>(q: Query<DocumentData>, map: (s: QueryDocumentSnapshot<DocumentData>) => T, cb: (v: T[]) => void, onError: OnError) {
+  return onSnapshot(q, (snap) => cb(snap.docs.map(map)), (e) => onError(e));
+}
+
+export function createFirestoreBackend(): Backend {
+  const app = initializeApp(firebaseConfig);
+  const db = initializeFirestore(app, {
+    // Caché local persistente: las tablas cargan al instante en visitas repetidas.
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  });
+  const firebaseAuth = getAuth(app);
+  firebaseAuth.languageCode = 'es';
+
+  if (useEmulators) {
+    connectFirestoreEmulator(db, '127.0.0.1', 8080);
+    connectAuthEmulator(firebaseAuth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  }
+
+  const postData = (input: PostInput) => ({
+    title: input.title.trim(),
+    excerpt: input.excerpt.trim(),
+    body: input.body.trim(),
+    category: input.category,
+    status: input.status,
+    pinned: input.pinned,
+    tournamentId: input.tournamentId || null,
+    matchId: input.matchId || null,
+    updatedAt: serverTimestamp(),
+  });
+
+  const repo: LeagueRepository = {
+    mode: 'firebase',
+    subscribePlayers: (cb, onError) => listen(query(collection(db, 'players'), orderBy('name')), toPlayer, cb, onError),
+    subscribeTournaments: (cb, onError) =>
+      listen(query(collection(db, 'tournaments'), orderBy('edition', 'desc')), toTournament, cb, onError),
+    // El volumen de una liga de amigos (cientos de combates) cabe sin problema en una suscripción.
+    subscribeMatches: (cb, onError) => listen(query(collection(db, 'matches'), orderBy('playedAt', 'desc')), toMatch, cb, onError),
+    subscribePosts: ({ includeUnpublished }, cb, onError) => {
+      const posts = collection(db, 'posts');
+      const q = includeUnpublished
+        ? query(posts, orderBy('createdAt', 'desc'))
+        : query(posts, where('status', '==', 'published'), orderBy('publishedAt', 'desc'));
+      return listen(q, toPost, cb, onError);
+    },
+
+    async createPost(input, author) {
+      const ref = await addDoc(collection(db, 'posts'), {
+        ...postData(input),
+        authorUid: author.uid,
+        authorName: author.member?.displayName || author.displayName,
+        createdAt: serverTimestamp(),
+        publishedAt: input.status === 'published' ? serverTimestamp() : null,
+      });
+      return ref.id;
+    },
+    async updatePost(id, input, previous) {
+      await updateDoc(doc(db, 'posts', id), {
+        ...postData(input),
+        // La fecha de publicación se fija la primera vez que sale a la luz y no cambia después.
+        ...(previous.publishedAt == null && input.status === 'published' ? { publishedAt: serverTimestamp() } : {}),
+      });
+    },
+    async setPostStatus(post, status) {
+      const { title, excerpt, body, category, pinned, tournamentId, matchId } = post;
+      await repo.updatePost(post.id, { title, excerpt, body, category, pinned, tournamentId, matchId, status }, post);
+    },
+    async deletePost(id) {
+      await deleteDoc(doc(db, 'posts', id));
+    },
+    async createMatch(input, author) {
+      const ref = await addDoc(collection(db, 'matches'), {
+        tournamentId: input.tournamentId,
+        stage: input.stage,
+        round: input.round,
+        playedAt: Timestamp.fromDate(input.playedAt),
+        playerAId: input.playerAId,
+        playerBId: input.playerBId,
+        scoreA: Math.trunc(input.scoreA),
+        scoreB: Math.trunc(input.scoreB),
+        winnerId: input.scoreA > input.scoreB ? input.playerAId : input.playerBId,
+        format: input.format,
+        teamA: input.teamA,
+        teamB: input.teamB,
+        notes: input.notes,
+        createdBy: author.uid,
+      });
+      return ref.id;
+    },
+  };
+
+  const auth: AuthGateway = {
+    mode: 'firebase',
+    subscribe(cb) {
+      let offMember: (() => void) | null = null;
+      const offAuth = onAuthStateChanged(firebaseAuth, (user) => {
+        offMember?.();
+        offMember = null;
+        if (!user) {
+          cb(null);
+          return;
+        }
+        const base = { uid: user.uid, displayName: user.displayName ?? user.email ?? 'Entrenador', photoURL: user.photoURL };
+        offMember = onSnapshot(
+          doc(db, 'members', user.uid),
+          (snap) => {
+            const member = snap.exists() ? ({ uid: user.uid, playerId: null, ...snap.data() } as Member) : null;
+            cb({ ...base, member } satisfies SessionUser);
+          },
+          () => cb({ ...base, member: null }),
+        );
+      });
+      return () => {
+        offMember?.();
+        offAuth();
+      };
+    },
+    async signInWithGoogle() {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(firebaseAuth, provider);
+      } catch (e) {
+        const code = (e as { code?: string }).code;
+        // En móviles y navegadores que bloquean ventanas emergentes, usamos redirección.
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(firebaseAuth, provider);
+          return;
+        }
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+        throw e;
+      }
+    },
+    signOut: () => signOut(firebaseAuth),
+  };
+
+  return { repo, auth };
+}
