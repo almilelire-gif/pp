@@ -396,16 +396,7 @@
   overflow: hidden;
   border-radius: var(--r-l);
   color: #fff;
-  text-decoration: none;
   box-shadow: var(--shadow-float);
-  transition:
-    translate 0.35s var(--ease-out),
-    box-shadow 0.35s;
-}
-
-.footer-card:hover {
-  translate: 0 -4px;
-  box-shadow: var(--shadow-lift);
 }
 
 .footer-card__scene {
@@ -416,7 +407,7 @@
   align-self: start;
   display: grid;
   justify-items: start;
-  gap: 10px;
+  gap: 4px;
   margin: 18px;
   padding: 14px 16px;
   border-radius: var(--r-m);
@@ -433,11 +424,6 @@
 .footer-card__date {
   color: #dceafb;
   font-size: var(--fs-s);
-}
-
-.footer-card .btn--primary {
-  background: #fff;
-  color: var(--ink);
 }
 
 .site-footer__ground {

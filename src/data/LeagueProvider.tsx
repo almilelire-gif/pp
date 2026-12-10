@@ -108,7 +108,8 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
       posts: posts ?? [],
       playersById: new Map((players ?? []).map((p) => [p.id, p])),
       tournamentsById: new Map(ts.map((t) => [t.id, t])),
-      currentTournament: ts.find((t) => t.status === 'live') ?? ts[0] ?? null,
+      // El que está en juego; si no hay, el último terminado (uno solo anunciado aún no tiene nada que enseñar).
+      currentTournament: ts.find((t) => t.status === 'live') ?? ts.find((t) => t.status === 'finished') ?? ts[0] ?? null,
       ready: { players: players !== null, tournaments: tournaments !== null, matches: matches !== null, posts: posts !== null },
       error,
     };

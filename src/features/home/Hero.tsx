@@ -1,10 +1,30 @@
+import type { MouseEvent } from 'react';
 import { Link } from 'react-router';
 import { LEAGUE } from '../../config/league';
 import { useLeague } from '../../data/LeagueProvider';
 import { PixelScene } from '../../components/pixel/PixelScene';
 import { TerrainEdge } from '../../components/pixel/TerrainEdge';
 import { formatShortDate } from '../../lib/format';
+import { prefersReducedMotion } from '../../motion/hooks';
 import { useLeagueSnapshot } from './useLeagueSnapshot';
+
+/** Salta a un bloque de la portada dejando su título justo bajo la cabecera fija. */
+function jumpTo(e: MouseEvent<HTMLAnchorElement>) {
+  const id = e.currentTarget.hash.slice(1);
+  const section = document.getElementById(id);
+  // Se mide la cabecera del bloque, no el título: este aún puede estar desplazado por su animación de entrada.
+  const head = section?.firstElementChild;
+  const heading = section?.querySelector('h2');
+  if (!head || !heading) return;
+  e.preventDefault();
+  const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 64;
+  const top = head.getBoundingClientRect().top + window.scrollY - header - 24;
+  window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  history.replaceState(history.state, '', `#${id}`);
+  // Para teclado y lectores de pantalla: el foco sigue al salto.
+  heading.setAttribute('tabindex', '-1');
+  heading.focus({ preventScroll: true });
+}
 
 export function Hero() {
   const { players, tournaments } = useLeague();
@@ -24,8 +44,11 @@ export function Hero() {
             : LEAGUE.description}
         </p>
         <div className="hero__actions">
-          <Link to="/clasificacion" className="btn btn--primary">Ver la clasificación</Link>
-          <Link to="/novedades" className="btn btn--glass">Leer las novedades</Link>
+          {/* Los botones llevan a los bloques de esta misma página, en el orden en que aparecen. */}
+          <a href="#torneo" className="btn btn--primary" onClick={jumpTo}>
+            {snap?.tournament.status === 'live' ? `Cómo va la ${snap.tournament.name}` : 'Ver el último torneo'}
+          </a>
+          <a href="#novedades" className="btn btn--glass" onClick={jumpTo}>Leer las novedades</a>
         </div>
       </div>
 

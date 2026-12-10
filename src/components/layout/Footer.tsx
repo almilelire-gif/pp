@@ -1,15 +1,13 @@
 import { Link } from 'react-router';
 import { LEAGUE } from '../../config/league';
 import { useLeague } from '../../data/LeagueProvider';
-import { formatWeekday } from '../../lib/format';
 import { PixelScene } from '../pixel/PixelScene';
 import { TerrainEdge } from '../pixel/TerrainEdge';
 import { NAV } from './Header';
 
 /** Cierre de todas las páginas: enlaces a la izquierda y la escena de girasoles a la derecha. */
 export function Footer() {
-  const { currentTournament, mode } = useLeague();
-  const next = currentTournament?.status === 'live' ? currentTournament : null;
+  const { mode } = useLeague();
 
   return (
     <footer className="site-footer">
@@ -38,14 +36,14 @@ export function Footer() {
           {mode === 'demo' && <DemoNote />}
         </div>
 
-        <Link to={next ? `/torneos/${next.id}` : '/torneos'} className="footer-card">
+        {/* Cierre visual. El próximo combate ya está en la consola de la portada: aquí no se repite. */}
+        <figure className="footer-card">
           <PixelScene biome="meadow" seed={77} w={84} h={105} horizon={0.55} sunflowers tufts={false} className="footer-card__scene" />
-          <span className="footer-card__body">
-            <span className="footer-card__title">{next ? (next.nextMatchLabel ?? next.name) : 'Todas las ediciones'}</span>
-            {next?.nextMatchAt && <span className="footer-card__date">{formatWeekday(next.nextMatchAt)}</span>}
-            <span className="btn btn--primary btn--s">{next ? 'Ver el cuadro' : 'Ver torneos'}</span>
-          </span>
-        </Link>
+          <figcaption className="footer-card__body">
+            <span className="footer-card__title">{LEAGUE.name}</span>
+            <span className="footer-card__date">{LEAGUE.tagline}</span>
+          </figcaption>
+        </figure>
       </div>
       <div className="site-footer__ground" aria-hidden="true">
         <TerrainEdge side="top" seed={19} color="var(--paper)" />
