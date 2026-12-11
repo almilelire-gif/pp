@@ -832,68 +832,8 @@
   gap: clamp(36px, 5vw, 64px) clamp(20px, 7vw, 112px);
 }
 
-.edition__card {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  aspect-ratio: 3 / 4;
-  padding: 18px 18px 16px 26px;
-  overflow: hidden;
-  border-radius: 4px 12px 12px 4px;
-  background: var(--surface);
-  color: var(--ink);
-  text-decoration: none;
-  /* Lomo de libro a la izquierda */
-  box-shadow:
-    inset 8px 0 0 rgb(22 32 43 / 0.05),
-    inset 9px 0 0 rgb(22 32 43 / 0.06),
-    0 1px 2px rgb(22 32 43 / 0.08),
-    0 22px 34px -20px rgb(22 32 43 / 0.4);
-  transition:
-    transform 0.4s var(--ease-out),
-    box-shadow 0.4s;
-}
-
-.edition__card:hover,
-.edition__card:focus-visible {
-  transform: translateY(-6px) rotate(-1deg);
-  box-shadow:
-    inset 8px 0 0 rgb(22 32 43 / 0.05),
-    inset 9px 0 0 rgb(22 32 43 / 0.06),
-    0 2px 4px rgb(22 32 43 / 0.08),
-    0 32px 44px -22px rgb(22 32 43 / 0.45);
-}
-
-.edition__card--ghost {
-  background: var(--sunken);
-  box-shadow: none;
-}
-
-.edition__label {
-  display: grid;
-  margin-bottom: 14px;
-  font-size: var(--fs-s);
-  line-height: 1.25;
-}
-
-.edition__num {
-  color: var(--ink-3);
-}
-
 .edition__name {
   font-weight: 650;
-}
-
-.edition__scene.px-scene {
-  position: relative;
-  inset: auto;
-  border-radius: 3px;
-}
-
-.edition__format {
-  margin-top: 12px;
-  color: var(--ink-3);
-  font-size: 12px;
 }
 
 .edition__caption {
@@ -913,14 +853,207 @@
 
 @media (max-width: 560px) {
   .editions-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
   }
-  .edition__card {
-    padding: 12px 12px 12px 18px;
+}
+
+/* Con una sola edición, centrada. */
+.editions-grid:has(> :only-child) {
+  grid-template-columns: minmax(0, 340px);
+}
+
+/* Cada edición es la caja de su juego. */
+.edition__cover {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.edition__cover .cover {
+  width: 100%;
+}
+
+/* ================= Portadas de torneo ================= */
+/* La caja de un juego: la imagen propia del torneo o una montada con su paisaje. */
+.cover {
+  display: block;
+  container-type: inline-size;
+  aspect-ratio: 720 / 661;
+  filter: drop-shadow(0 18px 18px rgb(22 32 43 / 0.28)) drop-shadow(0 2px 2px rgb(22 32 43 / 0.15));
+  transition: transform 0.4s var(--ease-out);
+}
+
+.cover__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+a:hover > .cover,
+a:focus-visible > .cover {
+  transform: translateY(-6px) rotate(-1deg);
+}
+
+.cover__case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11%;
+  gap: 2%;
+  height: 100%;
+  padding: 3% 2.5% 3% 3%;
+  border-radius: 3.5% / 3.8%;
+  background: linear-gradient(160deg, #e0303a, #b3121d);
+}
+
+.cover__art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5%;
+  background: var(--sky-800);
+}
+
+.cover__brand {
+  position: absolute;
+  top: 4%;
+  left: 5%;
+  color: #fff;
+  font-size: 4.4cqw;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+.cover__title {
+  position: absolute;
+  right: 5%;
+  bottom: 13%;
+  left: 5%;
+  color: #ffd84a;
+  font-family: var(--font-pixel);
+  font-size: 9cqw;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0.5cqw 0 0 #3a1a0e,
+    -0.5cqw 0 0 #3a1a0e,
+    0 0.5cqw 0 #3a1a0e,
+    0 -0.5cqw 0 #3a1a0e,
+    0.8cqw 0.8cqw 0 #3a1a0e;
+}
+
+.cover__edition {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  padding: 0.6cqw 2.4cqw;
+  border-radius: 999px;
+  background: rgb(22 20 30 / 0.55);
+  color: #fff;
+  font-size: 3.6cqw;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.cover__spine {
+  display: grid;
+  place-items: center;
+  border-radius: 1.5%;
+  background: #fff;
+}
+
+.cover__spine span {
+  writing-mode: vertical-rl;
+  color: #2a2a30;
+  font-size: 5cqw;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+/* La estantería de la portada: todos los torneos, el que está en juego primero. */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 36px clamp(20px, 4vw, 40px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .edition__label {
-    font-size: 13px;
+}
+
+.shelf__item {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.shelf__link {
+  display: grid;
+  gap: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.shelf__name {
+  font-size: var(--fs-l);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.shelf__season {
+  margin-left: 8px;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+  font-weight: 500;
+}
+
+.shelf__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+.shelf__item--ghost {
+  align-content: stretch;
+}
+
+.shelf__slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 720 / 661;
+  padding: 16px;
+  border: 2px dashed var(--line-strong);
+  border-radius: 14px;
+  color: var(--ink-3);
+  font-size: var(--fs-s);
+  text-align: center;
+}
+
+@media (max-width: 899px) {
+  .shelf__item--ghost {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    transition: none;
+  }
+  a:hover > .cover,
+  a:focus-visible > .cover {
+    transform: none;
   }
 }
 

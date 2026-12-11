@@ -356,6 +356,12 @@ La página **Récords** (`/records`) se calcula sola con los combates apuntados 
 
 Las jornadas que un torneo arrastra como resumen (las 1 a 3 de la Copa Fundadores) no cuentan, porque no se sabe quién ganó a quién. Los cálculos están en `src/data/records.ts`.
 
+### Portadas de torneo
+
+Cada torneo se enseña como la caja de un juego: en la estantería de la portada (todos los torneos, el que está en juego primero, y debajo cómo va el actual) y en la página **Torneos**. El mapa de jornadas de cada torneo está en su ficha.
+
+La Copa Fundadores tiene su propia portada, en `src/assets/covers/copa-fundadores.webp`. Para darle portada a otro torneo, se guarda la imagen en esa carpeta (720 px de ancho, mejor con el fondo transparente) y se añade a `COVERS` en `src/components/tournament/covers.ts` con el id del torneo. Si un torneo no tiene, se le monta una con su paisaje, su nombre y su número de edición.
+
 ### Medallas de torneo
 
 Cada torneo tiene una medalla en pixel art a color, en `src/components/pixel/medals.ts`. La de la Copa Fundadores es una esmeralda en un marco dorado con cinco remaches, uno por fundador. Mientras el torneo está en juego, su página enseña la medalla sin dueño. Cuando un admin lo marca como **terminado** y elige campeón, la medalla pasa a esa persona: aparece en la esquina de sus avatares, en su pantalla de la ficha, junto a su nombre en la clasificación y en el Palmarés. Para dar a un torneo nuevo su propio diseño, añádelo a `MEDALS` con el id del torneo; si no, recibe la misma gema tallada en la piedra de su paisaje: zafiro en la costa, hielo en la nieve y rubí en el volcán.

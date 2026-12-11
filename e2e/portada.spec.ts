@@ -8,6 +8,8 @@ test('la portada carga con la consola, el torneo y la historia', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Nuestra liga Pokémon');
   await expect(page.locator('.handheld .lcd__stage')).toBeVisible();
   await expect(page.locator('#torneo')).toBeVisible();
+  // La estantería tiene una caja por torneo, y cada una lleva a su ficha.
+  await expect(page.locator('#torneo .shelf__link').first()).toHaveAttribute('href', /\/torneos\//);
   await page.locator('#historia').scrollIntoViewIfNeeded();
   await expect(page.locator('#historia .palmares-home li').first()).toBeVisible();
   await expectNoHorizontalScroll(page);
@@ -16,7 +18,9 @@ test('la portada carga con la consola, el torneo y la historia', async ({ page }
 
 test('el mapa del torneo cambia de vista y muestra la ficha del nodo', async ({ page }) => {
   await page.goto('/');
-  const graph = page.locator('#torneo .graph');
+  await page.locator('#torneo .shelf__link').first().click();
+  await expect(page).toHaveURL(/\/torneos\//);
+  const graph = page.locator('.graph').first();
   await graph.scrollIntoViewIfNeeded();
   await graph.getByRole('tab', { name: 'Formato' }).click();
   await graph.locator('.gnode--rule').first().click();
