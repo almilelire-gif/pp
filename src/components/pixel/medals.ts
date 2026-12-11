@@ -18,48 +18,49 @@ export interface MedalDesign {
   sprite: ColorSprite;
 }
 
-const FLOWER = [
-    '.........oooo.........',
-    '.......ooYYYyoo.......',
-    '......oYwwYyyyyo......',
-    '......oYYYyyyyyo......',
-    '...ooobYYyyyyybbooo...',
-    '..oYYYbbyyyyybbbYYyo..',
-    '.oYYYYybYYYYyybYYyyyo.',
-    'oYYYwyyYYdgddyyYyyyybo',
-    'oYYwyyYYddGdgdyyyyybbo',
-    'oYYyyyYdgdGdGddbyybbbo',
-    'oYyyyyYdGdGdGddbybbbbo',
-    '.oyyyYYdGdGdGddbbbbbo.',
-    '.oyybbbdGgGgGddbbbbbo.',
-    '..oobYyyddddddbbbboo..',
-    '..oYYYyyyddddbbyybbo..',
-    '..oYYyyyybbbbbyybbbo..',
-    '..oYyyyyybbyyyybbbbo..',
-    '...oyyyybbbyyybbbbo...',
-    '...oyyybbbbyybbbbbo...',
-    '....oybbbboobbbbbo....',
-    '.....ooooo..ooooo.....',
+const GEM = [
+  '......oooooooooo......',
+  '.....oYYYYYwYYYyo.....',
+  '....oYYYYYYYYYyyyo....',
+  '...oYYYYbbbbbbyyyyo...',
+  '..oYYYYbbGGGGbbyyyyo..',
+  '.oYYYYbbGGGGGGbbyyyyo.',
+  'oYYYYbbGGGGGGGGYYyyybo',
+  'oYYYbbGGGGGGGGgdYYybbo',
+  'oYwbbGGGwwGGggdddYYwbo',
+  'oYYbGGGGwGGgggddddYbbo',
+  'oYYbGGGGGGggggddddYbbo',
+  'oYYbGGGGGgggggddddYbbo',
+  'oYYbGGGGggggggddddYbbo',
+  'oYYbbGGGggggggdddYYbbo',
+  'oYyybbGgddddddddYYbbbo',
+  'oyyyybYddddddddYYbbbbo',
+  '.oyyyyYYddddddYYbbbbo.',
+  '..oyyyyYYddddYYbbbbo..',
+  '...oywyyYYYYYYbbwbo...',
+  '....oyybbbbbbbbbbo....',
+  '.....obbbbbbbbbbo.....',
+  '......oooooooooo......',
 ];
 
 const GOLD = { o: '#3b2a0e', y: '#e9b730', Y: '#f9df7b', b: '#b5801c', w: '#fffbe6', g: '#3f9a43', G: '#9bd66e', d: '#24622a' };
 
-/** Paletas para los torneos que aún no tienen medalla propia: la misma flor, con el color de su paisaje. */
+/** Los torneos sin medalla propia llevan la misma gema, tallada en la piedra de su paisaje. */
 const BY_BIOME: Record<Biome, Partial<typeof GOLD>> = {
   meadow: {},
-  coast: { y: '#5aa9dd', Y: '#a9dcf7', b: '#2f73a8', o: '#14304a' },
-  snow: { y: '#c3ccd6', Y: '#eef3f8', b: '#8994a3', o: '#2d3540' },
-  volcano: { y: '#e0663a', Y: '#f6a983', b: '#a8391b', o: '#3d140a' },
+  coast: { G: '#9fd0f5', g: '#3f86d1', d: '#1f4f91' },
+  snow: { G: '#ffffff', g: '#c6dcec', d: '#7f9db6' },
+  volcano: { G: '#f7a08a', g: '#d6402f', d: '#86211a' },
 };
 
-const flower = (palette: Record<string, string>): ColorSprite => ({ w: FLOWER[0].length, h: FLOWER.length, rows: FLOWER, palette });
+const gem = (palette: Record<string, string>): ColorSprite => ({ w: GEM[0].length, h: GEM.length, rows: GEM, palette });
 
 /** Medallas diseñadas a propósito para cada torneo, por id. */
 export const MEDALS: Record<string, MedalDesign> = {
   'copa-fundadores': {
     name: 'Medalla Fundadores',
-    meaning: 'Cinco pétalos dorados, uno por cada fundador de la liga, alrededor de la hierba alta que da nombre a todo esto.',
-    sprite: flower(GOLD),
+    meaning: 'Una esmeralda verde como la hierba alta, en un marco dorado con cinco remaches: uno por cada fundador de la liga.',
+    sprite: gem(GOLD),
   },
 };
 
@@ -67,8 +68,8 @@ export function medalFor(t: Tournament): MedalDesign {
   return (
     MEDALS[t.id] ?? {
       name: `Medalla de la ${t.name}`,
-      meaning: 'La flor de la liga, con los colores del paisaje de este torneo.',
-      sprite: flower({ ...GOLD, ...BY_BIOME[t.biome] }),
+      meaning: 'La gema de la liga, tallada en la piedra del paisaje de este torneo.',
+      sprite: gem({ ...GOLD, ...BY_BIOME[t.biome] }),
     }
   );
 }

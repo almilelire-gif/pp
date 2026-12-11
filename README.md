@@ -307,7 +307,7 @@ En su ficha, y solo ahí, cada entrenador del grupo tiene una animación propia 
 
 ### Medallas de torneo
 
-Cada torneo tiene una medalla en pixel art a color, en `src/components/pixel/medals.ts`. La de la Copa Fundadores es una flor de cinco pétalos dorados, uno por fundador, con la hierba alta en el centro. Mientras el torneo está en juego, su página enseña la medalla sin dueño. Cuando un admin lo marca como **terminado** y elige campeón, la medalla pasa a esa persona: aparece en la esquina de sus avatares, en su pantalla de la ficha, junto a su nombre en la clasificación y en el Palmarés. Para dar a un torneo nuevo su propio diseño, añádelo a `MEDALS` con el id del torneo; si no, recibe la misma flor con los colores de su paisaje.
+Cada torneo tiene una medalla en pixel art a color, en `src/components/pixel/medals.ts`. La de la Copa Fundadores es una esmeralda en un marco dorado con cinco remaches, uno por fundador. Mientras el torneo está en juego, su página enseña la medalla sin dueño. Cuando un admin lo marca como **terminado** y elige campeón, la medalla pasa a esa persona: aparece en la esquina de sus avatares, en su pantalla de la ficha, junto a su nombre en la clasificación y en el Palmarés. Para dar a un torneo nuevo su propio diseño, añádelo a `MEDALS` con el id del torneo; si no, recibe la misma gema tallada en la piedra de su paisaje: zafiro en la costa, hielo en la nieve y rubí en el volcán.
 
 ### Añadir sprites a la Game Boy
 

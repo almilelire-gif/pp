@@ -23,7 +23,7 @@ describe('medallas', () => {
   it('los torneos sin medalla propia la reciben con los colores de su paisaje', () => {
     const m = medalFor(t({ id: 'copa-hielo', name: 'Copa Hielo', biome: 'snow' }));
     expect(m.name).toBe('Medalla de la Copa Hielo');
-    expect(m.sprite.palette.y).not.toBe(medalFor(t({ id: 'copa-fundadores' })).sprite.palette.y);
+    expect(m.sprite.palette.g).not.toBe(medalFor(t({ id: 'copa-fundadores' })).sprite.palette.g);
   });
 
   it('cuenta solo las medallas ganadas, de la más reciente a la más antigua', () => {
