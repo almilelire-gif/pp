@@ -1,6 +1,13 @@
 /**
- * Carga los datos de ejemplo en Firestore (jugadores, torneos, combates y novedades)
- * y, opcionalmente, da de alta al primer administrador.
+ * Carga datos en Firestore y, opcionalmente, da de alta al primer administrador.
+ *
+ * Dos juegos de datos:
+ *   - De ejemplo (por defecto): seis entrenadores ficticios, cuatro ediciones y crónicas.
+ *   - Reales (--real): los cinco de la pandilla y la Copa Fundadores tras la jornada 3.
+ *
+ * Datos reales en el proyecto de verdad (el uso normal):
+ *   GOOGLE_APPLICATION_CREDENTIALS=./service-account.json npm run seed:real
+ *   (añade --reset para borrar antes los datos de ejemplo, si los subiste)
  *
  * Contra los emuladores (no necesita credenciales):
  *   npm run seed:emu
@@ -17,6 +24,9 @@
  *   --emulators              escribe en los emuladores locales (lo usa `npm run seed:emu`)
  *   --force                  escribe aunque la colección `matches` ya tenga datos
  *   --only-admin             no toca los datos; solo crea el administrador
+ *   --real                   sube los datos reales en lugar de los de ejemplo; no pisa
+ *                            documentos que ya existan salvo con --force
+ *   --reset                  borra los documentos de ejemplo (solo esos ids; lo vuestro no se toca)
  *
  * Los documentos usan los mismos ids que la semilla, así que repetirlo sobrescribe
  * los datos de ejemplo sin duplicarlos y no toca lo que hayáis creado vosotros.
@@ -24,6 +34,7 @@
 import { existsSync } from 'node:fs';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getFirestore, type WriteBatch } from 'firebase-admin/firestore';
+import { COPA_FUNDADORES, REAL_PLAYERS } from '../src/data/fundadores';
 import { buildSeed } from '../src/data/seed';
 
 const args = new Set(process.argv.slice(2));
@@ -75,7 +86,35 @@ async function writeAll(collection: string, docs: { id: string }[]) {
 async function main() {
   console.log(`Proyecto: ${projectId}${emulator ? ` (emulador en ${emulator})` : ''}`);
 
-  if (!args.has('--only-admin')) {
+  if (args.has('--reset')) {
+    // Solo los ids exactos de la semilla de ejemplo: nunca borra lo creado a mano.
+    const demo = buildSeed();
+    const groups = { players: demo.players, tournaments: demo.tournaments, matches: demo.matches, posts: demo.posts };
+    console.log('Borrando datos de ejemplo:');
+    for (const [col, docs] of Object.entries(groups)) {
+      for (let i = 0; i < docs.length; i += 400) {
+        const batch = db.batch();
+        docs.slice(i, i + 400).forEach((d) => batch.delete(db.collection(col).doc(d.id)));
+        await batch.commit();
+      }
+      console.log(`  ${col.padEnd(12)} ${docs.length}`);
+    }
+  }
+
+  if (args.has('--real')) {
+    console.log('Datos reales:');
+    const write = async (col: string, { id, ...data }: { id: string }) => {
+      const ref = db.collection(col).doc(id);
+      if ((await ref.get()).exists && !args.has('--force')) {
+        console.log(`  ${col}/${id} ya existe: no lo toco (usa --force para reescribirlo)`);
+        return;
+      }
+      await ref.set(data);
+      console.log(`  ${col}/${id}`);
+    };
+    for (const p of REAL_PLAYERS) await write('players', p);
+    await write('tournaments', COPA_FUNDADORES);
+  } else if (!args.has('--only-admin') && !args.has('--reset')) {
     const existing = await db.collection('matches').limit(1).get();
     if (!existing.empty && !args.has('--force')) {
       fail('La colección `matches` ya tiene datos. Repite con --force si quieres sobrescribir los de ejemplo.');

@@ -14,6 +14,8 @@
     "emulators": "npx -y firebase-tools@14 emulators:start --only auth,firestore --project demo-hierba-alta --import=.emulator-data --export-on-exit",
     "seed": "tsx scripts/seed.ts",
     "seed:emu": "tsx scripts/seed.ts --emulators",
+    "seed:real": "tsx scripts/seed.ts --real",
+    "seed:real:emu": "tsx scripts/seed.ts --emulators --real --reset",
     "test:rules": "tsx scripts/check-rules.ts",
     "deploy": "npm run build && npx -y firebase-tools@14 deploy --only hosting,firestore"
   },
