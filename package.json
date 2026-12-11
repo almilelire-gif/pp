@@ -17,7 +17,9 @@
     "seed:real": "tsx scripts/seed.ts --real",
     "seed:real:emu": "tsx scripts/seed.ts --emulators --real --reset",
     "test:rules": "tsx scripts/check-rules.ts",
-    "deploy": "npm run build && npx -y firebase-tools@14 deploy --only hosting,firestore"
+    "deploy": "npm run build && npx -y firebase-tools@14 deploy --only hosting,firestore",
+    "test:e2e": "playwright test",
+    "test:rules:ci": "npx -y firebase-tools@14 emulators:exec --only firestore,auth --project demo-hierba-alta \"npm run test:rules\""
   },
   "dependencies": {
     "firebase": "^12.19.0",
@@ -26,6 +28,7 @@
     "react-router": "^7.18.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

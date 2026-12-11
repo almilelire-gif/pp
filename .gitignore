@@ -12,3 +12,5 @@ ui-debug.log
 service-account*.json
 *.tsbuildinfo
 .DS_Store
+test-results
+playwright-report
