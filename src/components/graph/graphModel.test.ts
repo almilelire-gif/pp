@@ -3,7 +3,7 @@ import { COPA_FUNDADORES, REAL_PLAYERS } from '../../data/fundadores';
 import { pairings } from '../../data/jornada';
 import { carryOverTotals } from '../../data/standings';
 import type { Match } from '../../data/types';
-import { buildGraph } from './leagueGraph';
+import { buildGraph } from './graphModel';
 
 const t = COPA_FUNDADORES;
 

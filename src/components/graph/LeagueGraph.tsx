@@ -7,7 +7,7 @@ import { useMediaQuery } from '../../lib/useMediaQuery';
 import { Avatar } from '../ui/Avatar';
 import { FormDots, Score } from '../ui/Score';
 import { Tabs } from '../ui/Tabs';
-import { buildGraph, edgePath, type GraphNode, type GraphView } from './leagueGraph';
+import { buildGraph, edgePath, type GraphNode, type GraphView } from './graphModel';
 
 const views = (knockout: boolean): { value: GraphView; label: string }[] => [
   { value: 'cuadro', label: knockout ? 'Cuadro' : 'Jornadas' },
