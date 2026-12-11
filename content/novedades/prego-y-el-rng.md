@@ -5,10 +5,11 @@ category: prensa
 pinned: false
 tournament: copa-fundadores
 author: p-mile
+version: 2
 ---
 ## Exclusiva de la redacción
 
-![Prego, minutos después de fallar un ataque del 95 %](sprite:p-prego)
+![Prego, minutos después de fallar un ataque del 95 %](sprite:prego-llorando)
 
 La liga ha recibido esta semana una nueva queja de Prego. El motivo, el de siempre: el RNG.
 
