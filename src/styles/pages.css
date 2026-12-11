@@ -1139,8 +1139,9 @@
   border-radius: var(--r-s);
   background: var(--sunken);
   color: var(--ink-3);
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 16px;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
@@ -1150,7 +1151,7 @@
 
 .h2h-grid__cell.is-win {
   background: var(--win-bg);
-  color: var(--win);
+  color: var(--grass-800);
 }
 
 .h2h-grid__cell.is-loss {

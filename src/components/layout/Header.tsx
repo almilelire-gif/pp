@@ -53,7 +53,7 @@ export function Header() {
   return (
     <header className="site-header" data-scrolled={scrolled || menuOpen ? '' : undefined}>
       <div className="site-header__inner container">
-        <Link to="/" className="site-header__brand" aria-label="Inicio">
+        <Link to="/" className="site-header__brand" aria-label="Hierba Alta, inicio">
           <Logo />
         </Link>
 

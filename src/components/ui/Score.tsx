@@ -14,7 +14,7 @@ export function Score({ match, size = 'm' }: { match: Match; size?: 's' | 'm' | 
 
 export function FormDots({ form }: { form: ('V' | 'D')[] }) {
   return (
-    <span className="form-dots" aria-label={`Últimos resultados: ${form.map((f) => (f === 'V' ? 'victoria' : 'derrota')).join(', ')}`}>
+    <span className="form-dots" role="img" aria-label={`Últimos resultados: ${form.map((f) => (f === 'V' ? 'victoria' : 'derrota')).join(', ')}`}>
       {form.map((f, i) => (
         <span key={i} className={`form-dots__dot form-dots__dot--${f === 'V' ? 'win' : 'loss'}`} aria-hidden="true">
           {f}

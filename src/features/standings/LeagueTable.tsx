@@ -11,9 +11,9 @@ const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 export function Movement({ row }: { row: StandingRow }) {
   if (row.previousRank == null) return null;
   const delta = row.previousRank - row.rank;
-  if (delta === 0) return <span className="move move--same" aria-label="Sin cambios">=</span>;
+  if (delta === 0) return <span className="move move--same" role="img" aria-label="Sin cambios">=</span>;
   return (
-    <span className={`move move--${delta > 0 ? 'up' : 'down'}`} aria-label={delta > 0 ? `Sube ${delta}` : `Baja ${-delta}`}>
+    <span className={`move move--${delta > 0 ? 'up' : 'down'}`} role="img" aria-label={delta > 0 ? `Sube ${delta}` : `Baja ${-delta}`}>
       <span aria-hidden="true">{delta > 0 ? '▲' : '▼'}{Math.abs(delta)}</span>
     </span>
   );
