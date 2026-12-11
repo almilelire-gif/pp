@@ -328,7 +328,14 @@ En los paisajes de las cabeceras, la portada y la página del torneo viven Poké
 
 Unos se esconden, otros pasean, ruedan, saltan del agua o duermen. Cambian en cada visita y salen de 3 a 5 por escena, solo en el suelo libre de texto; los que van por el cielo o saltan, solo en la parte sin texto y nunca en el móvil. Con «reducir movimiento» activado se quedan quietos, y cuando la escena no se ve se paran.
 
-Los dibujos están en `src/components/pixel/wild/` (un archivo por paisaje). Quién vive dónde y qué hace está en `wild/place.ts`, y las animaciones, al final de `styles/pixel.css`. Una escena los lleva si se le pasa `wild` a `PixelScene`.
+Algunas sorpresas:
+- **Variocolor:** más o menos uno de cada 24 sale con otros colores y brilla de vez en cuando (Magikarp dorado, Psyduck azul, Ponyta de llamas azules…).
+- **Ho-Oh:** en una de cada 8 visitas a la portada cruza una vez el cielo, junto a la consola, y se pierde antes de llegar al título. En el móvil no sale.
+- **Tocarlos:** al tocar uno, da un saltito con un «!» (o se agacha, si solo asomaba la cabeza) y sale un aviso: «¡Un Oddish salvaje apareció!». No se puede llegar a ellos con el teclado a propósito: son un detalle, no una función, y no deben llenar de paradas el tabulador en cada página.
+
+Para enseñarlos sin esperar a la suerte, añade `?variocolor` o `?ho-oh` a la dirección (por ejemplo, `/?ho-oh&variocolor`).
+
+Los dibujos están en `src/components/pixel/wild/` (un archivo por paisaje; Ho-Oh en `legend.ts` y los colores variocolor en `shiny.ts`). Quién vive dónde y qué hace está en `wild/place.ts`, y las animaciones, al final de `styles/pixel.css`. Una escena los lleva si se le pasa `wild` a `PixelScene`.
 
 ### Medallas de torneo
 

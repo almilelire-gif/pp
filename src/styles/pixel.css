@@ -407,7 +407,8 @@
 /* En el móvil el texto ocupa todo el ancho del cielo: allí no planea ni salta nadie. */
 @media (max-width: 640px) {
   .wild--glide,
-  .wild--leap {
+  .wild--leap,
+  .wild--legend {
     display: none;
   }
 }
@@ -421,6 +422,71 @@
   0% { transform: translate(0, 0); opacity: 0; }
   15% { opacity: 1; }
   100% { transform: translate(4px, -10px); opacity: 0; }
+}
+
+/* Ho-Oh: muy de vez en cuando cruza el cielo una sola vez, subiendo, y se pierde. */
+.wild--legend {
+  animation: wild-legend 16s steps(160) 1 both;
+}
+
+.wild--legend .wild-fr {
+  animation: wild-a 0.8s infinite;
+}
+
+.wild--legend .wild-alt {
+  animation-name: wild-b;
+}
+
+@keyframes wild-legend {
+  0% { transform: translate(0, 0); opacity: 1; visibility: visible; }
+  30% { transform: translate(calc(var(--to) * 0.3), calc(var(--rise) * 0.2)); }
+  60% { transform: translate(calc(var(--to) * 0.6), calc(var(--rise) * 0.5)); }
+  82% { opacity: 1; }
+  100% { transform: translate(var(--to), var(--rise)); opacity: 0; visibility: hidden; }
+}
+
+/* Los variocolor brillan de vez en cuando, con dos destellos que se turnan. */
+.wild-sparkle {
+  opacity: 0;
+  animation: wild-sparkle 3.2s steps(1) infinite;
+}
+
+.wild-sparkle--late {
+  animation-delay: 0.5s;
+}
+
+@keyframes wild-sparkle {
+  0%, 7% { opacity: 1; }
+  7.1%, 12% { opacity: 0; }
+  12.1%, 19% { opacity: 1; }
+  19.1%, 100% { opacity: 0; }
+}
+
+/* Al tocarlos: dan un saltito con un «!», o se agachan si solo asomaban la cabeza.
+   La escena no recibe toques; solo la zona de cada Pokémon. */
+.wild-hit {
+  pointer-events: all;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wild-react--hop {
+  animation: wild-hop 0.5s steps(4) 2;
+}
+
+@keyframes wild-hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.wild-react--duck {
+  animation: wild-duck 1.1s steps(3) both;
+}
+
+@keyframes wild-duck {
+  0% { transform: translateY(0); }
+  20%, 75% { transform: translateY(var(--duck)); }
+  100% { transform: translateY(0); }
 }
 
 /* Cada Pokémon lleva su propio desfase, también en el cambio de fotogramas. */

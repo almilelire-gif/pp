@@ -58,6 +58,12 @@
   display: grid;
   justify-items: start;
   gap: 22px;
+  /* El hueco vacío junto al título deja pasar los toques al cielo (Ho-Oh); el contenido sí los recibe. */
+  pointer-events: none;
+}
+
+.hero__content > * {
+  pointer-events: auto;
 }
 
 .hero__title {

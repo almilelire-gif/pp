@@ -33,11 +33,23 @@ export function PixelScene({ className = '', parallax = false, still = false, al
   );
   // Una semilla por visita: el paisaje es siempre el mismo, pero sus habitantes cambian.
   const [visit] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  // ?variocolor y ?ho-oh en la dirección los fuerzan, para enseñárselos a alguien.
+  const [force] = useState(() => {
+    const q = typeof window === 'undefined' ? '' : window.location.search;
+    return { shiny: /[?&]variocolor\b/.test(q), legend: /[?&]ho-oh\b/.test(q) };
+  });
   const wildOpts = typeof wild === 'object' ? wild : undefined;
   const placements = useMemo(
-    () => (wild && !still ? placeWild(terrain, biome, createRng(visit + seed), wildOpts) : []),
+    () =>
+      wild && !still
+        ? placeWild(terrain, biome, createRng(visit + seed), {
+            ...wildOpts,
+            shiny: force.shiny ? 1 : wildOpts?.shiny,
+            legend: wildOpts?.legend && force.legend ? 1 : wildOpts?.legend,
+          })
+        : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [terrain, biome, visit, seed, Boolean(wild), still, wildOpts?.zone?.join(), wildOpts?.sky?.join()],
+    [terrain, biome, visit, seed, Boolean(wild), still, wildOpts?.zone?.join(), wildOpts?.sky?.join(), wildOpts?.shiny, wildOpts?.legend, force],
   );
   usePauseOffscreen(ref, !still);
   useParallax(ref, parallax);

@@ -23,6 +23,7 @@ export interface WildSpecies {
  * - flicker: quieto, con una llama que parpadea.
  * - puff: quieto, echando humo.
  * - sleep: durmiendo, respira y echa zetas.
+ * - legend: un legendario que cruza el cielo muy de vez en cuando.
  */
 export type WildBehavior =
   | 'perch'
@@ -39,7 +40,8 @@ export type WildBehavior =
   | 'leap'
   | 'flicker'
   | 'puff'
-  | 'sleep';
+  | 'sleep'
+  | 'legend';
 
 export interface WildPlacement {
   species: WildSpecies;
@@ -58,6 +60,8 @@ export interface WildPlacement {
   /** Escondidos: filas que asoman en reposo y cuánto suben al asomarse. */
   visible?: number;
   rise?: number;
+  /** Variocolor: otros colores y un destello. */
+  shiny?: boolean;
   /** Charco de colores a ras de suelo, delante de un escondido (la lava de Slugma). */
   pool?: [string, string];
 }
@@ -81,4 +85,8 @@ export interface WildOptions {
   zone?: [number, number];
   /** Franja horizontal (0-1) donde pueden revolotear. */
   sky?: [number, number];
+  /** Probabilidad de que cada uno salga variocolor (por defecto, 1 de cada 24). */
+  shiny?: number;
+  /** Probabilidad de que en esta visita cruce Ho-Oh por el cielo (0 = nunca). */
+  legend?: number;
 }

@@ -4,6 +4,7 @@ import { KRABBY, MAGIKARP, PSYDUCK, STARYU, WINGULL } from './coast';
 import { BULBASAUR, BUTTERFREE, CATERPIE, ODDISH, PIDGEY, RATTATA } from './meadow';
 import { DELIBIRD, SNEASEL, SNORUNT, SPHEAL, SWINUB } from './snow';
 import type { Terrain, WildBehavior, WildOptions, WildPlacement, WildSpecies } from './types';
+import { HOOH } from './legend';
 import { CHARMANDER, NUMEL, PONYTA, SLUGMA, TORKOAL } from './volcano';
 
 /** Dónde vive cada uno: en el suelo, en la arena, en el mar, en el cielo o en el árbol. */
@@ -69,6 +70,7 @@ const DUR: Record<WildBehavior, number> = {
   flicker: 0.5,
   puff: 3.6,
   sleep: 2.8,
+  legend: 16,
 };
 
 const size = (s: WildSpecies) => {
@@ -180,8 +182,27 @@ export function placeWild(t: Terrain, biome: Biome, rng: Rng, opts: WildOptions 
     }
     if (p) {
       p.delay = -Number((rng.next() * p.dur).toFixed(2));
+      if (rng.next() < (opts.shiny ?? 1 / 24)) p.shiny = true;
       out.push(p);
     }
+  }
+  // Ho-Oh entra por la derecha y cruza una sola vez la parte libre del cielo, subiendo
+  // hasta perderse antes de llegar al final de la zona (en la portada, antes del título).
+  if (opts.legend && rng.next() < opts.legend) {
+    const left = Math.round(t.w * z1);
+    out.push({
+      species: HOOH,
+      behavior: 'legend',
+      flip: false,
+      x: t.w + 2,
+      y: Math.round(t.horizon * 0.42),
+      dur: DUR.legend,
+      // Un pequeño respiro tras entrar en la página, para que dé tiempo a verlo llegar.
+      delay: 2.5,
+      from: 0,
+      to: -(t.w + 2 - left),
+      rise: 24,
+    });
   }
   return out;
 }
