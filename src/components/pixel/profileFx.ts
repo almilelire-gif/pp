@@ -8,9 +8,9 @@ export type ProfileFx = 'dragon' | 'dance' | 'cap' | 'zap' | 'hood';
 
 export const PROFILE_FX: Record<string, { fx: ProfileFx; line: string }> = {
   // Dormita en modo Slaking hasta que se despierta de golpe envuelto en llamas de Hydreigon.
-  'p-andres': { fx: 'dragon', line: '' },
+  'p-andres': { fx: 'dragon', line: '¡Hay techo en el Rocket League!' },
   // Bailecito de victoria: pasitos a un lado y a otro, con notas.
-  'p-prego': { fx: 'dance', line: '' },
+  'p-prego': { fx: 'dance', line: '¿Cuántos dedos te caben en...?' },
   // Se gira la gorra de un manotazo y la vuelve a dejar hacia atrás.
   'p-frodo': { fx: 'cap', line: 'أنا قبيحٌ للغاية.' },
   // Carga eléctrica: pelo de punta y chispas, como Pikachu.
