@@ -1,0 +1,91 @@
+# Publica la web en Firebase cada vez que se suben cambios a la rama principal,
+# o a mano desde la pestaña Actions («Publicar la web» → «Run workflow»).
+#
+# Necesita un secreto del repositorio, FIREBASE_SERVICE_ACCOUNT, con el contenido
+# entero de la clave JSON de la cuenta de servicio de Firebase (ver README).
+# Mientras no exista, este flujo no hace nada y avisa.
+name: Publicar la web
+
+on:
+  push:
+    branches: [claude/stoic-pascal-d6g951]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nunca dos publicaciones a la vez: si llega otra, la nueva espera a la anterior.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Comprobar la clave
+        if: env.HAS_KEY != 'true'
+        run: echo "::notice::Falta el secreto FIREBASE_SERVICE_ACCOUNT; no se publica nada. Mira el apartado «Publicar desde GitHub» del README."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.HAS_KEY == 'true'
+        run: npm ci
+
+      - name: Preparar la clave
+        if: env.HAS_KEY == 'true'
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/clave.json"
+          if ! jq -e '.client_email and .private_key and .project_id' "$RUNNER_TEMP/clave.json" > /dev/null; then
+            echo "::error::El secreto FIREBASE_SERVICE_ACCOUNT no es una clave JSON completa. Vuelve a pegar el archivo entero, de la primera { a la última }."
+            exit 1
+          fi
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/clave.json" >> "$GITHUB_ENV"
+          echo "PROJECT_ID=$(jq -r .project_id "$RUNNER_TEMP/clave.json")" >> "$GITHUB_ENV"
+
+      # La configuración pública de la app web se pide a Firebase con la misma clave.
+      # Si no se consigue, se para: publicar sin ella dejaría la web en modo demo.
+      - name: Configuración de la app web
+        if: env.HAS_KEY == 'true'
+        env:
+          APP_ID: ${{ vars.FIREBASE_WEB_APP_ID }}
+        run: |
+          npx -y firebase-tools@14 apps:sdkconfig web $APP_ID --project "$PROJECT_ID" --json > "$RUNNER_TEMP/sdk.json" || true
+          CFG=$(jq -c 'first(.. | objects | select(has("apiKey") and has("appId")))' "$RUNNER_TEMP/sdk.json" 2>/dev/null || true)
+          if [ -z "$CFG" ]; then
+            echo "::error::No se pudo leer la configuración de la app web. Revisa que la cuenta de servicio tenga el rol «Administrador de Firebase». Si el proyecto tiene varias apps web, guarda el id de la buena en la variable FIREBASE_WEB_APP_ID."
+            jq -r '.error.message? // empty' "$RUNNER_TEMP/sdk.json" 2>/dev/null || true
+            exit 1
+          fi
+          {
+            echo "VITE_FIREBASE_API_KEY=$(jq -r .apiKey <<< "$CFG")"
+            echo "VITE_FIREBASE_AUTH_DOMAIN=$(jq -r '.authDomain // empty' <<< "$CFG")"
+            echo "VITE_FIREBASE_PROJECT_ID=$(jq -r '.projectId // empty' <<< "$CFG")"
+            echo "VITE_FIREBASE_STORAGE_BUCKET=$(jq -r '.storageBucket // empty' <<< "$CFG")"
+            echo "VITE_FIREBASE_MESSAGING_SENDER_ID=$(jq -r '.messagingSenderId // empty' <<< "$CFG")"
+            echo "VITE_FIREBASE_APP_ID=$(jq -r .appId <<< "$CFG")"
+          } > .env.production.local
+
+      - name: Pruebas y build
+        if: env.HAS_KEY == 'true'
+        run: |
+          npm test
+          npm run build
+
+      - name: Publicar web y reglas
+        if: env.HAS_KEY == 'true'
+        run: npx -y firebase-tools@14 deploy --only hosting,firestore --project "$PROJECT_ID" --non-interactive
+
+      - name: Borrar la clave
+        if: always() && env.HAS_KEY == 'true'
+        run: rm -f "$RUNNER_TEMP/clave.json" .env.production.local

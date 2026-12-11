@@ -276,6 +276,19 @@ ADMIN_UID=<uid> npm run seed:emu -- --only-admin
 
 ---
 
+## Publicar desde GitHub (también desde el móvil)
+
+El flujo `.github/workflows/deploy.yml` publica la web y las reglas de Firestore cada vez que llegan cambios a la rama principal. También se puede lanzar a mano: pestaña **Actions** → **Publicar la web** → **Run workflow**. Necesita una sola cosa: la clave de una cuenta de servicio guardada como secreto del repositorio. Mientras no esté, el flujo no hace nada.
+
+1. En la consola de Firebase: **Configuración del proyecto** → **Cuentas de servicio** → **Generar nueva clave privada**. Se descarga un archivo `.json`. Apunta el correo de la cuenta (`firebase-adminsdk-…@….iam.gserviceaccount.com`).
+2. En Google Cloud, **IAM** del mismo proyecto: **Otorgar acceso**, pega ese correo y dale el rol **Administrador de Firebase**.
+3. En GitHub, en el repositorio: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. De nombre, `FIREBASE_SERVICE_ACCOUNT`; de valor, el contenido entero del `.json`.
+4. Borra el `.json` del dispositivo.
+
+La configuración pública de la app web se pide a Firebase durante la publicación, así que no hace falta copiarla. Si el proyecto tiene varias apps web, guarda el id de la buena en la variable de repositorio `FIREBASE_WEB_APP_ID`. La clave solo la usa este flujo: GitHub no la enseña en los registros, y las pull requests que vengan de forks no pueden leerla.
+
+---
+
 ## Cómo probarlo
 
 Todo funciona igual en modo demo que con Firebase.
