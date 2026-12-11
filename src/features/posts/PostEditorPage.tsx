@@ -178,7 +178,7 @@ export default function PostEditorPage() {
                     </Field>
                   </div>
 
-                  <Field label="Texto" error={errors.body} hint="Usa ## para títulos, - para listas, **negrita**, *cursiva* y > para citas. Extras: ![pie de foto](sprite:p-mile) pone el sprite de un entrenador como foto, y un bloque que empiece por !!! Título sale como recuadro. En Prensa, un ## al principio es el antetítulo.">
+                  <Field label="Texto" error={errors.body} hint="Usa ## para títulos, - para listas, **negrita**, *cursiva* y > para citas. Extras: ![pie de foto](sprite:p-mile) pone el sprite de un entrenador como foto (también hay poses: sprite:prego-llorando, sprite:isma-permiso), y un bloque que empiece por !!! Título sale como recuadro. En Prensa, un ## al principio es el antetítulo.">
                     <textarea className="field__control field__control--body" value={form.body} onChange={(e) => set('body', e.target.value)} rows={14} placeholder={'Qué pasó, quién ganó y por qué.\n\n## Lo mejor de la jornada\n\n- ...'} aria-invalid={!!errors.body} />
                   </Field>
 

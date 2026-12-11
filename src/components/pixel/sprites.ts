@@ -750,6 +750,53 @@ export const POKE_BALL: Sprite = sprite([
     '....kkkkkk....',
 ]);
 
+/** Un sprite igual que `base` salvo las filas indicadas (por índice) y las que se añadan al final. */
+function variant(base: Sprite, rows: Record<number, string>, after: string[] = []): Sprite {
+  return sprite([...base.rows.map((r, i) => rows[i] ?? r), ...after], { head: base.head });
+}
+
+/**
+ * Poses para las novedades: `![Pie](sprite:prego-llorando)` en el texto.
+ * Cada una parte del sprite del entrenador y cambia solo lo que cuenta la noticia.
+ */
+export const POSE_SPRITES: Record<string, Sprite> = {
+  /** Prego llorando por el RNG: ojos apretados tras las gafas, lágrimas por las mejillas, boca abierta en pleno berrinche y un charco a los pies. */
+  'prego-llorando': variant(
+    PREGO,
+    {
+      9: 'l.kwwwwwwkkwwwwwwk.l',
+      10: '.lkwkkkkwkkwkkkkwkl.',
+      12: 'l.kkllwwwwwwwwllkk.l',
+      13: '..kkwlwwwllwwwlwkk..',
+      14: 'lkwkdlwwwwwwwwldkwkl',
+      16: '...kddkddddddkddk...',
+      17: '...kdddkllllkdddk...',
+      18: '....kkdkkkkkkdkk....',
+    },
+    ['.lll.llllllllll.lll.'],
+  ),
+  /** Isma pidiendo permiso: cejas de preocupación, ojos de cachorro, gota de sudor y el justificante en alto. */
+  'isma-permiso': variant(ISMA, {
+    6: '..kddwwwdddddddddk.l',
+    7: '..kdwwwwwwwddddddk.l',
+    8: '..kdwwwwwwwwwkdddkll',
+    9: '..kdwwwkwwwwkwkddk..',
+    10: '..kdwkkwwwwwwkkwdk..',
+    12: '.kwkwkkwwwwwwkkwkwk.',
+    13: '.kwkwkkwwwwwwkkwkwk.',
+    17: '..kdwwwwwkkkwwwwdk..',
+    18: '..kddwwwkwwwkwwddk..',
+    26: 'kddkkkkkkkkkkkkkkddk',
+    27: 'kwwkwwwwwwwwwwwwkwwk',
+    28: 'kwwkwddddddddddwkwwk',
+    29: 'kddkwwwwwwwwwwwwkddk',
+    30: 'kddkwddddddddwwwkddk',
+    31: 'kddkwwwwwwwwwwwwkddk',
+    32: 'kddkwddddddwwwwwkddk',
+    33: 'kddkkkkkkkkkkkkkkddk',
+  }),
+};
+
 export const TRAINER_SPRITES: Record<string, Sprite> = {
   'p-andres': ANDRES,
   'p-prego': PREGO,

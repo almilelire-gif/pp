@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { PixelSprite } from '../components/pixel/PixelSprite';
-import { TRAINER_SPRITES, pokemonSprite } from '../components/pixel/sprites';
+import { POSE_SPRITES, TRAINER_SPRITES, pokemonSprite } from '../components/pixel/sprites';
 
 /**
  * Markdown mínimo y seguro para las novedades: ## títulos, listas con "-", citas con ">",
@@ -9,6 +9,7 @@ import { TRAINER_SPRITES, pokemonSprite } from '../components/pixel/sprites';
  *
  * Dos extras para las noticias:
  * - `![Pie de foto](sprite:p-mile)` o `![Pie](pokemon:skarmory)`: una «foto» con el sprite.
+ *   También vale una pose de `POSE_SPRITES`, como `sprite:prego-llorando`.
  * - Un bloque que empieza por `!!! Título` es un recuadro destacado con ese título.
  */
 export function renderMarkdown(src: string): ReactNode[] {
@@ -19,7 +20,7 @@ export function renderMarkdown(src: string): ReactNode[] {
     const photo = /^!\[([^\]]*)\]\((sprite|pokemon):([\w-]+)\)$/.exec(block);
     if (photo) {
       const [, caption, kind, id] = photo;
-      const sprite = kind === 'sprite' ? TRAINER_SPRITES[id] : pokemonSprite(id);
+      const sprite = kind === 'sprite' ? (TRAINER_SPRITES[id] ?? POSE_SPRITES[id]) : pokemonSprite(id);
       if (!sprite) return <p key={i}>{inline(caption)}</p>;
       return (
         <figure key={i} className="md-photo">

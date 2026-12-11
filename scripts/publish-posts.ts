@@ -10,11 +10,14 @@
  *   pinned: true | false
  *   tournament: copa-fundadores        (opcional)
  *   author: p-mile                     (entrenador del miembro que la firma)
+ *   version: 2                         (opcional; súbelo para corregir una ya publicada)
  *   ---
  *   El texto, igual que en el editor de la web.
  *
  * El nombre del archivo (sin `.md`) es el id de la novedad. Si ya existe en la web
- * no se toca: lo que se edite después desde la web manda. Para cambiarla, edítala allí.
+ * no se toca (lo que se edite desde la web manda), salvo que el archivo tenga una
+ * `version` mayor que la publicada: entonces se cambian título, resumen, texto,
+ * categoría, fijada y torneo, y se conservan autor y fechas de publicación.
  *
  * Lo ejecuta el flujo «Publicar novedades» de GitHub con la clave de la cuenta de
  * servicio. Contra los emuladores: `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npx tsx scripts/publish-posts.ts`.
@@ -44,6 +47,7 @@ interface Draft {
   pinned: boolean;
   tournamentId: string | null;
   author: string;
+  version: number;
 }
 
 export function parse(id: string, text: string): Draft {
@@ -66,12 +70,14 @@ export function parse(id: string, text: string): Draft {
     pinned: head.pinned === 'true',
     tournamentId: head.tournament || null,
     author: head.author ?? '',
+    version: Number(head.version ?? 1),
   };
   // Las mismas comprobaciones que las reglas de Firestore.
   if (d.title.length < 3 || d.title.length > 140) throw new Error(`${id}: el título debe tener entre 3 y 140 caracteres`);
   if (d.excerpt.length > 280) throw new Error(`${id}: el resumen no puede pasar de 280 caracteres`);
   if (!d.body || d.body.length > 20000) throw new Error(`${id}: falta el texto o es demasiado largo`);
   if (!CATEGORIES.includes(d.category)) throw new Error(`${id}: categoría desconocida «${d.category}»`);
+  if (!Number.isInteger(d.version) || d.version < 1) throw new Error(`${id}: version debe ser un número entero desde 1`);
   if (!d.author) throw new Error(`${id}: falta author (el entrenador del miembro que la firma)`);
   return d;
 }
@@ -92,10 +98,28 @@ async function main() {
   }
 
   let created = 0;
+  let updated = 0;
   for (const d of drafts) {
     const ref = db.collection('posts').doc(d.id);
-    if ((await ref.get()).exists) {
-      console.log(`· ${d.id}: ya está publicada, no se toca.`);
+    const current = await ref.get();
+    if (current.exists) {
+      const published = Number(current.get('sourceVersion') ?? 1);
+      if (d.version <= published) {
+        console.log(`· ${d.id}: ya está publicada, no se toca.`);
+        continue;
+      }
+      await ref.update({
+        title: d.title,
+        excerpt: d.excerpt,
+        body: d.body,
+        category: d.category,
+        pinned: d.pinned,
+        tournamentId: d.tournamentId,
+        sourceVersion: d.version,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      updated++;
+      console.log(`✓ ${d.id}: actualizada a la versión ${d.version}.`);
       continue;
     }
     // Si nadie tiene ese entrenador asociado pero hay un solo admin, firma el admin.
@@ -116,6 +140,7 @@ async function main() {
       matchId: null,
       authorUid: author.uid,
       authorName: author.displayName,
+      sourceVersion: d.version,
       createdAt: now,
       updatedAt: now,
       publishedAt: now,
@@ -123,7 +148,7 @@ async function main() {
     created++;
     console.log(`✓ ${d.id}: publicada, firmada por ${author.displayName}.`);
   }
-  console.log(created ? `Listo: ${created} novedad(es) nueva(s).` : 'Nada nuevo que publicar.');
+  console.log(created || updated ? `Listo: ${created} nueva(s), ${updated} actualizada(s).` : 'Nada nuevo que publicar.');
 }
 
 function fail(msg: string): never {

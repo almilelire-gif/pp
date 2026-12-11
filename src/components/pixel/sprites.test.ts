@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { REAL_PLAYERS } from '../../data/fundadores';
 import { headCrop } from './PixelSprite';
-import { POKEMON_SPRITES, TRAINER_SPRITES, pokemonSprite } from './sprites';
+import { POKEMON_SPRITES, POSE_SPRITES, TRAINER_SPRITES, pokemonSprite } from './sprites';
 
 describe('sprites de la Game Boy', () => {
-  const all = { ...TRAINER_SPRITES, ...POKEMON_SPRITES };
+  const all = { ...TRAINER_SPRITES, ...POKEMON_SPRITES, ...POSE_SPRITES };
 
   it.each(Object.entries(all))('%s es una rejilla rectangular de 4 tonos', (_, s) => {
     expect(s.rows).toHaveLength(s.h);
