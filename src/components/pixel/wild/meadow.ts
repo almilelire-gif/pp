@@ -1,0 +1,208 @@
+import type { WildSpecies } from './types';
+
+/* Pokémon salvajes de la pradera. Cada carácter es un píxel de la escena; '.' es transparente. */
+
+export const PIDGEY: WildSpecies = {
+  id: 'pidgey',
+  name: 'Pidgey',
+  palette: { k: '#3a2a1f', b: '#a8703f', B: '#7d4f2a', c: '#f2dfb0', o: '#e8a23a', w: '#ffffff', r: '#c9483a' },
+  frames: {
+    sit: [
+      '............',
+      '............',
+      '....kkk.....',
+      '..kkbbbkk...',
+      '.kbbbbbbbk..',
+      '.kbbbbbckck.',
+      'kbbbbbcccook',
+      'kBbbbbccckk.',
+      'kBBbbccccck.',
+      '.kBBbccccck.',
+      '..kkBcccck..',
+      '...kokkok...',
+    ],
+    peck: [
+      '............',
+      '............',
+      '............',
+      '..kkbbbkk...',
+      '.kbbbbbbbk..',
+      '.kbbbbbckck.',
+      'kBbbbbbckkok',
+      'kBBbbbcckkk.',
+      'kBBbbcccckoo',
+      '.kBBbccccck.',
+      '..kkBcccck..',
+      '...kokkok...',
+    ],
+    fly1: [
+      '.kk.........',
+      '.kBk........',
+      '.kBBkkk.....',
+      '..kBBkbkk...',
+      '.kkBbBkbbk..',
+      '.kbkBBkckck.',
+      'kbbbbbcccook',
+      'kBbbbbccckk.',
+      'kBBbbccccck.',
+      '.kBBbccccck.',
+      '..kkBcccck..',
+      '....kkkk....',
+    ],
+    fly2: [
+      '............',
+      '............',
+      '....kkk.....',
+      '..kkbbbkk...',
+      '.kbbbbbbbk..',
+      '.kbbbbbckck.',
+      'kbbbbbcccook',
+      'kkBBBkccckk.',
+      'kBBBkccccck.',
+      'kBkBbccccck.',
+      'kkkkBcccck..',
+      '....kkkk....',
+    ],
+  },
+};
+
+export const CATERPIE: WildSpecies = {
+  id: 'caterpie',
+  name: 'Caterpie',
+  palette: { k: '#24401d', g: '#6fbf3a', G: '#a6e06a', y: '#f2d34a', r: '#d8453a', w: '#ffffff' },
+  frames: {
+    a: [
+      '..r.......',
+      '.rkk......',
+      '.kggk.kk..',
+      'kgwgkkggkk',
+      'kgGgggggGk',
+      'kyyyyyyyyk',
+      '.kkkkkkkk.',
+    ],
+    b: [
+      '..r.......',
+      '.rkk..kk..',
+      '.kggkkggk.',
+      'kgwgkgggk.',
+      'kgGgkgGgk.',
+      'kyyykyyyk.',
+      '.kkk.kkk..',
+    ],
+  },
+};
+
+export const ODDISH: WildSpecies = {
+  id: 'oddish',
+  name: 'Oddish',
+  palette: { k: '#1f3a2a', g: '#4fa646', G: '#8fd16a', d: '#2f7a36', u: '#3c5fa8', U: '#6688cc', r: '#d8453a', w: '#ffffff' },
+  frames: {
+    peek: [
+      '..k..k..k..',
+      '.kGkkGkkGk.',
+      'kGgdkgdkgGk',
+      'kgdkgggkdgk',
+      '.kkdgggdkk.',
+      '...kkkkk...',
+      '..kUUUUUk..',
+      '.kUwkUkwUk.',
+      '.kUUUrUUUk.',
+      '.kuuUUUuuk.',
+      '..kkkkkkk..',
+    ],
+  },
+};
+
+export const RATTATA: WildSpecies = {
+  id: 'rattata',
+  name: 'Rattata',
+  palette: { k: '#2b1d33', p: '#8e5cb0', P: '#b98bd6', c: '#efe0c2', w: '#ffffff', r: '#d8453a' },
+  frames: {
+    run1: [
+      '........kk....',
+      '......kkPpk...',
+      'kk...kpppppkk.',
+      'kpk.kpppPpwkk.',
+      '.kkkpppppcccck',
+      '...kppppcccck.',
+      '...kPpppccck..',
+      '....kkk.kkk...',
+    ],
+    run2: [
+      '........kk....',
+      '......kkPpk...',
+      '.....kpppppkk.',
+      'kkk.kpppPpwkk.',
+      'kpkkpppppcccck',
+      '.kkppppppccck.',
+      '..kkpppkcck...',
+      '..kk.....kk...',
+    ],
+  },
+};
+
+export const BUTTERFREE: WildSpecies = {
+  id: 'butterfree',
+  name: 'Butterfree',
+  palette: { k: '#2a2440', w: '#f6f6ff', W: '#cfd3ec', p: '#5b4fa8', P: '#8a7fd0', r: '#d8453a', b: '#2c2c54' },
+  frames: {
+    up: [
+      'kk.......kk',
+      'kWk.....kWk',
+      'kWWk...kWWk',
+      'kWwWk.kWwWk',
+      'kWWWkkkWWWk',
+      '.kWWkrkWWk.',
+      '..kkkPkkk..',
+      '....kpk....',
+      '.....k.....',
+    ],
+    down: [
+      '...........',
+      '...........',
+      '....krk....',
+      '.kkkkPkkkk.',
+      'kWWWkpkWWWk',
+      'kWwWWkWWwWk',
+      'kWWWk.kWWWk',
+      '.kkk...kkk.',
+      '...........',
+    ],
+  },
+};
+
+export const BULBASAUR: WildSpecies = {
+  id: 'bulbasaur',
+  name: 'Bulbasaur',
+  palette: { k: '#1d3a35', t: '#5fb8a0', T: '#8fd8c0', d: '#3f8c78', g: '#4f9a3a', G: '#86c95a', w: '#ffffff', r: '#d8453a' },
+  frames: {
+    in: [
+      '..................',
+      '....kkkk..........',
+      '...kGGggk.........',
+      '..kGGgggdk.k....k.',
+      '..kGgggddkkTk..kTk',
+      '.kkggggdkkTTTkkTTk',
+      'kTTkdddkTTTTTTTTTk',
+      'kTttkkktTkkTTTkkTk',
+      'ktdttttttTTTTTTTTk',
+      'ktttdttttTTTkkTTTk',
+      'ktttttttttkTTTTTk.',
+      '.kdkkkkdkk.kkkkk..',
+    ],
+    out: [
+      '....kkkk..........',
+      '...kGGggk.........',
+      '..kGGgggdk........',
+      '..kGgggddk.k....k.',
+      '.kkggggdkkkTk..kTk',
+      '.kkggggdkkTTTkkTTk',
+      'kTTkdddkTTTTTTTTTk',
+      'kTttkkktTkkTTTkkTk',
+      'ktdttttttTTTTTTTTk',
+      'ktttdttttTTTkkTTTk',
+      'ktttttttttkTTTTTk.',
+      '.kdkkkkdkk.kkkkk..',
+    ],
+  },
+};

@@ -16,7 +16,7 @@ interface PageHeaderProps {
 export function PageHeader({ title, lead, biome = 'meadow', seed = 5, children, className }: PageHeaderProps) {
   return (
     <header className={`page-head page-head--${biome}${className ? ` ${className}` : ''}`}>
-      <PixelScene biome={biome} seed={seed} w={320} h={96} horizon={0.7} clearLeft className="page-head__scene" />
+      <PixelScene biome={biome} seed={seed} w={320} h={96} horizon={0.7} clearLeft wild className="page-head__scene" />
       <div className="container page-head__content">
         <h1 className="page-head__title">{title}</h1>
         {lead && <p className="page-head__lead">{lead}</p>}

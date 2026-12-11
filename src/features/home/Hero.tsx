@@ -31,7 +31,7 @@ export function Hero() {
 
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <PixelScene biome="meadow" seed={2026} w={320} h={180} horizon={0.6} tree="right" treeX={0.95} treeSize={0.2} landmark rays clearLeft parallax className="hero__scene" />
+      <PixelScene biome="meadow" seed={2026} w={320} h={180} horizon={0.6} tree="right" treeX={0.95} treeSize={0.2} landmark rays clearLeft parallax wild={{ zone: [0.03, 0.62], sky: [0.4, 0.62] }} className="hero__scene" />
       <div className="container hero__content">
         <h1 id="hero-title" className="hero__title">
           <span className="hero__line">Nuestra liga Pokémon,</span>

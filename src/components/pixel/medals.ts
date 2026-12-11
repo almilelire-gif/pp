@@ -1,16 +1,9 @@
 import type { Biome, Tournament } from '../../data/types';
+import type { ColorSprite } from './colorSprite';
 
-/**
- * Medallas de los torneos, en pixel art a color (no en los tonos de la Game Boy).
- * Cada carácter es un color de la paleta de la medalla; '.' es transparente.
- */
-export interface ColorSprite {
-  w: number;
-  h: number;
-  rows: readonly string[];
-  palette: Readonly<Record<string, string>>;
-}
+export type { ColorSprite };
 
+/** Medallas de los torneos, en pixel art a color (no en los tonos de la Game Boy). */
 export interface MedalDesign {
   name: string;
   /** Qué representa el dibujo; sale en la ficha del torneo. */

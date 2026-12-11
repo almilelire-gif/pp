@@ -1,23 +1,9 @@
 import { useMemo } from 'react';
-import type { ColorSprite } from './medals';
+import { colorRuns, type ColorSprite } from './colorSprite';
 
 /** Pinta un sprite a color con rectángulos agrupados por filas, nítido a cualquier escala. */
 export function ColorPixels({ sprite, scale = 2, className }: { sprite: ColorSprite; scale?: number; className?: string }) {
-  const runs = useMemo(() => {
-    const out: { x: number; y: number; w: number; fill: string }[] = [];
-    sprite.rows.forEach((row, y) => {
-      let x = 0;
-      while (x < row.length) {
-        const c = row[x];
-        let end = x + 1;
-        while (end < row.length && row[end] === c) end++;
-        const fill = sprite.palette[c];
-        if (fill) out.push({ x, y, w: end - x, fill });
-        x = end;
-      }
-    });
-    return out;
-  }, [sprite]);
+  const runs = useMemo(() => colorRuns(sprite.rows, sprite.palette), [sprite]);
   return (
     <svg
       className={className}

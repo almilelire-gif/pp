@@ -305,6 +305,10 @@ En **Entrenadores**, cada ficha tiene su escena de Game Boy, sus números, su ba
 
 En su ficha, y solo ahí, cada entrenador del grupo tiene una animación propia y un bocadillo con su lema. Las animaciones y las frases de serie están en `src/components/pixel/profileFx.ts`; los fotogramas extra, en `TRAINER_FRAMES` de `sprites.ts`. Si alguien escribe un lema en «Editar mi ficha», sale ese en lugar de la frase de serie. Con «reducir movimiento» activado, el sprite se queda quieto.
 
+### Pokémon salvajes
+
+En los paisajes de las cabeceras, la portada y la página del torneo viven Pokémon salvajes. Hay uno escondido, otros que pasean, alguno dormido y otro posado en el árbol. Cambian en cada visita, salen de 3 a 5 por escena y solo en la franja de suelo libre. Con «reducir movimiento» activado se quedan quietos, y cuando la escena no se ve se paran. Por ahora solo los de la pradera (`src/components/pixel/wild/meadow.ts`): Pidgey, Caterpie, Oddish, Rattata, Butterfree y Bulbasaur. Quién vive en cada paisaje y cómo se coloca está en `wild/place.ts`, y sus animaciones al final de `styles/pixel.css`. Una escena los lleva si se le pasa `wild` a `PixelScene`.
+
 ### Medallas de torneo
 
 Cada torneo tiene una medalla en pixel art a color, en `src/components/pixel/medals.ts`. La de la Copa Fundadores es una esmeralda en un marco dorado con cinco remaches, uno por fundador. Mientras el torneo está en juego, su página enseña la medalla sin dueño. Cuando un admin lo marca como **terminado** y elige campeón, la medalla pasa a esa persona: aparece en la esquina de sus avatares, en su pantalla de la ficha, junto a su nombre en la clasificación y en el Palmarés. Para dar a un torneo nuevo su propio diseño, añádelo a `MEDALS` con el id del torneo; si no, recibe la misma gema tallada en la piedra de su paisaje: zafiro en la costa, hielo en la nieve y rubí en el volcán.

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createRng, type Rng } from '../../lib/rng';
 import type { Biome } from '../../data/types';
+import type { Terrain } from './wild/types';
 import { asciiToRuns, canopyGrid, cloudGrid, gridToRuns, ridge, ridgePath, type Run } from './raster';
 
 /**
@@ -252,7 +253,7 @@ function tuft(x: number, y: number, rng: Rng, colors: string[]): Run[] {
   ];
 }
 
-export function buildScene(o: SceneOptions): SceneLayer[] {
+export function buildScene(o: SceneOptions): { layers: SceneLayer[]; terrain: Terrain } {
   const { w, h, biome } = o;
   const p = PALETTES[biome];
   const rng = createRng(o.seed);
@@ -389,6 +390,7 @@ export function buildScene(o: SceneOptions): SceneLayer[] {
     <path key="n1" d={ridgePath(nearRidge, h)} fill={p.near[0]} />,
     <path key="n2" d={ridgePath(nearRidge, h, 2)} fill={p.near[1]} />,
   ];
+  let treeInfo: Terrain['tree'];
   if (o.tree) {
     const tw = Math.max(18, Math.round(w * (o.treeSize ?? 0.13)));
     const th = Math.round(tw * 0.9);
@@ -400,9 +402,14 @@ export function buildScene(o: SceneOptions): SceneLayer[] {
       { x: tx - 2, y: ground - trunkH, w: 1, h: trunkH + 2, fill: '#8A6544' },
       { x: tx - 4, y: ground, w: 8, h: 1, fill: p.trunk },
     ];
+    const canopy = canopyGrid(rng, tw, th, p.canopy);
+    const canopyY = ground - trunkH - Math.round(th * 0.7);
+    // Lo más alto de la copa justo encima del tronco: ahí se posan los pájaros.
+    const top = Math.max(0, canopy.findIndex((row) => row[Math.round(tw / 2)]));
+    treeInfo = { x: tx, ground, trunkTop: ground - trunkH, canopyTop: canopyY + top };
     near.push(
       <Rects key="trunk" runs={trunk} />,
-      <Rects key="canopy" runs={gridToRuns(canopyGrid(rng, tw, th, p.canopy), tx - Math.round(tw / 2), ground - trunkH - Math.round(th * 0.7))} />,
+      <Rects key="canopy" runs={gridToRuns(canopy, tx - Math.round(tw / 2), canopyY)} />,
     );
   }
   const flowers: Run[] = [];
@@ -447,5 +454,5 @@ export function buildScene(o: SceneOptions): SceneLayer[] {
     layers.push({ key: 'snowfall', depth: 0, content: <g className="px-anim px-snow" style={{ ['--px-h' as string]: `${h}px` }}><Rects runs={flakes} /></g> });
   }
 
-  return layers;
+  return { layers, terrain: { w, h, ground: nearRidge, tree: treeInfo } };
 }

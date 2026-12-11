@@ -1,6 +1,10 @@
-import { useId, useMemo, useRef } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import { createRng } from '../../lib/rng';
 import { useParallax, usePauseOffscreen } from '../../motion/hooks';
 import { buildScene, type SceneOptions } from './scenes';
+import { placeWild } from './wild/place';
+import type { WildOptions } from './wild/types';
+import { WildLayer } from './wild/WildLayer';
 
 interface PixelSceneProps extends Omit<SceneOptions, 'idPrefix' | 'w' | 'h'> {
   w?: number;
@@ -13,17 +17,27 @@ interface PixelSceneProps extends Omit<SceneOptions, 'idPrefix' | 'w' | 'h'> {
   /** Alineación del recorte cuando la escena no cabe entera. */
   align?: 'xMidYMax' | 'xMinYMax' | 'xMaxYMax' | 'xMidYMid';
   label?: string;
+  /** Pokémon salvajes viviendo en el paisaje; cambian en cada visita. */
+  wild?: boolean | WildOptions;
 }
 
 /** Paisaje pixel art procedural: siempre igual para la misma semilla. */
-export function PixelScene({ className = '', parallax = false, still = false, align = 'xMidYMax', label, w = 320, h = 180, ...opts }: PixelSceneProps) {
+export function PixelScene({ className = '', parallax = false, still = false, align = 'xMidYMax', label, w = 320, h = 180, wild = false, ...opts }: PixelSceneProps) {
   const rawId = useId();
   const idPrefix = `px${rawId.replace(/[^a-zA-Z0-9]/g, '')}`;
   const ref = useRef<HTMLDivElement>(null);
   const { biome, seed, horizon, tree, landmark, sunflowers, rays, tufts, clearLeft, cloudZone, treeX, treeSize } = opts;
-  const layers = useMemo(
+  const { layers, terrain } = useMemo(
     () => buildScene({ biome, seed, w, h, horizon, tree, landmark, sunflowers, rays, tufts, clearLeft, cloudZone, treeX, treeSize, idPrefix }),
     [biome, seed, w, h, horizon, tree, landmark, sunflowers, rays, tufts, cloudZone?.join(), clearLeft, treeX, treeSize, idPrefix],
+  );
+  // Una semilla por visita: el paisaje es siempre el mismo, pero sus habitantes cambian.
+  const [visit] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  const wildOpts = typeof wild === 'object' ? wild : undefined;
+  const placements = useMemo(
+    () => (wild && !still ? placeWild(terrain, biome, createRng(visit + seed), wildOpts) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [terrain, biome, visit, seed, Boolean(wild), still, wildOpts?.zone?.join(), wildOpts?.sky?.join()],
   );
   usePauseOffscreen(ref, !still);
   useParallax(ref, parallax);
@@ -48,6 +62,19 @@ export function PixelScene({ className = '', parallax = false, still = false, al
           {l.content}
         </svg>
       ))}
+      {placements.length > 0 && (
+        <svg
+          className="px-layer px-layer--wild"
+          viewBox={`0 0 ${w} ${h}`}
+          preserveAspectRatio={`${align} slice`}
+          shapeRendering="crispEdges"
+          style={{ ['--depth' as string]: 0 }}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <WildLayer placements={placements} idPrefix={idPrefix} />
+        </svg>
+      )}
     </div>
   );
 }

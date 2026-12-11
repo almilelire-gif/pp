@@ -43,7 +43,7 @@ export default function TournamentPage() {
   return (
     <>
       <header className={`t-hero t-hero--${t.biome}`}>
-        <PixelScene biome={t.biome} seed={t.edition * 101} w={320} h={120} horizon={0.68} tree={t.biome === "meadow" ? "right" : false} clearLeft parallax className="t-hero__scene" />
+        <PixelScene biome={t.biome} seed={t.edition * 101} w={320} h={120} horizon={0.68} tree={t.biome === "meadow" ? "right" : false} clearLeft parallax wild className="t-hero__scene" />
         <div className="container t-hero__content">
           <p className="t-hero__kicker">
             Edición {t.edition}, {t.season}
