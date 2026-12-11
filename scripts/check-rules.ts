@@ -150,6 +150,7 @@ async function main() {
     addDoc(collection(editor.db, 'posts'), post(editor.uid, { createdAt: Timestamp.fromDate(new Date(2020, 0, 1)) })),
   );
   await expect('título demasiado corto', false, () => addDoc(collection(editor.db, 'posts'), post(editor.uid, { title: 'No' })));
+  await expect('editor publica en la sección de prensa', true, () => addDoc(collection(editor.db, 'posts'), post(editor.uid, { category: 'prensa' })));
   await expect('categoría inventada', false, () => addDoc(collection(editor.db, 'posts'), post(editor.uid, { category: 'memes' })));
   await expect('editor archiva su novedad', true, () =>
     updateDoc(doc(editor.db, 'posts', created), { status: 'archived', updatedAt: serverTimestamp() }),

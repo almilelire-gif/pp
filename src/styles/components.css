@@ -413,6 +413,11 @@ textarea.field__control {
   color: #823512;
 }
 
+.cat--prensa {
+  background: #1d1c19;
+  color: #f1efe7;
+}
+
 .tag {
   background: var(--sunken);
   color: var(--ink-2);

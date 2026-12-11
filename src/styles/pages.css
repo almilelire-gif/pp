@@ -2688,3 +2688,220 @@
   .fx .fx__frame,
   .fx .fx__bit { opacity: 0; }
 }
+
+/* ================= Prensa: noticias maquetadas como un periódico ================= */
+
+.page-head--paper .page-head__title {
+  max-width: none;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.paper {
+  --paper: #f1efe7;
+  --paper-ink: #1d1c19;
+  --paper-ink-2: #4a4740;
+  --paper-red: #a3271b;
+  padding: clamp(18px, 4vw, 40px);
+  border: 1px solid #d9d5c8;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--font-serif);
+  box-shadow: var(--shadow-float);
+}
+
+.paper__dateline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 6px 0;
+  border-top: 3px double var(--paper-ink);
+  border-bottom: 1px solid var(--paper-ink);
+  color: var(--paper-ink-2);
+  font-size: 13px;
+}
+
+.paper__kicker {
+  margin-top: 22px;
+  color: var(--paper-red);
+  font-size: 15px;
+  font-variant: small-caps;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.paper__headline {
+  margin-top: 6px;
+  font-size: clamp(30px, 5.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.paper__lead {
+  margin-top: 14px;
+  color: var(--paper-ink-2);
+  font-size: clamp(18px, 2.2vw, 21px);
+  font-style: italic;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.paper__byline {
+  margin-top: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--paper-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.paper__body {
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.6;
+  hyphens: auto;
+  text-align: justify;
+}
+
+@media (min-width: 760px) {
+  .paper__body {
+    column-count: 2;
+    column-gap: 32px;
+    column-rule: 1px solid #cfcabb;
+  }
+}
+
+.paper__body > * + * {
+  margin-top: 0.8em;
+}
+
+.paper__body > * {
+  break-inside: avoid-column;
+}
+
+/* Letra capital en el primer párrafo. */
+.paper__body > p:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.08em 0 0;
+  font-size: 3.6em;
+  font-weight: 700;
+  line-height: 0.8;
+}
+
+.paper__body h3 {
+  margin-top: 1.1em;
+  font-size: 21px;
+  line-height: 1.2;
+  text-align: left;
+  break-after: avoid;
+}
+
+.paper__body h4 {
+  font-size: 18px;
+  text-align: left;
+}
+
+.paper__body ul,
+.paper__body ol {
+  padding-left: 1.2em;
+  text-align: left;
+}
+
+.paper__body li + li {
+  margin-top: 0.3em;
+}
+
+/* Cita destacada, entre filetes. */
+.paper__body blockquote {
+  padding: 10px 0;
+  border-top: 2px solid var(--paper-ink);
+  border-bottom: 2px solid var(--paper-ink);
+  font-size: 21px;
+  font-style: italic;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.paper__body a {
+  color: inherit;
+}
+
+.paper__credit {
+  margin-top: 22px;
+  padding-top: 8px;
+  border-top: 1px solid #cfcabb;
+  color: var(--paper-ink-2);
+  font-size: 13px;
+}
+
+/* Foto: el sprite en blanco y negro con trama de puntos, como impreso en papel. */
+.md-photo {
+  margin-inline: 0;
+}
+
+.md-photo__frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  border: 1px solid #b9b4a5;
+  background: #dcd8cc;
+}
+
+.md-photo__frame::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(rgb(29 28 25 / 0.22) 1px, transparent 1.4px) 0 0 / 4px 4px;
+  content: '';
+  pointer-events: none;
+}
+
+.md-photo__frame svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.md-photo__frame .gb-w { fill: #ece9df; }
+.md-photo__frame .gb-l { fill: #a19d92; }
+.md-photo__frame .gb-d { fill: #5d5a53; }
+.md-photo__frame .gb-k { fill: #1d1c19; }
+
+.md-photo figcaption {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.paper .md-photo figcaption {
+  color: var(--paper-ink-2);
+}
+
+/* Recuadro destacado (bloque que empieza por !!!). */
+.md-box {
+  padding: 12px 14px;
+  border: 2px solid currentColor;
+  background: rgb(0 0 0 / 0.04);
+  text-align: left;
+}
+
+.md-box > * + * {
+  margin-top: 0.4em;
+}
+
+.md-box__title {
+  font-weight: 700;
+}
+
+.paper .md-box__title {
+  color: var(--paper-red);
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+}

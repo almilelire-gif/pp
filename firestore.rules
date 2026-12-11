@@ -111,7 +111,7 @@ service cloud.firestore {
         && isStr(d.title, 3, 140)
         && isStr(d.excerpt, 0, 280)
         && isStr(d.body, 1, 20000)
-        && d.category in ['anuncio', 'cronica', 'normativa', 'resultado']
+        && d.category in ['anuncio', 'cronica', 'normativa', 'resultado', 'prensa']
         && d.status in ['published', 'draft', 'archived']
         && isStr(d.authorName, 1, 60)
         && d.updatedAt == request.time;

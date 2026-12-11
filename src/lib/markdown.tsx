@@ -1,15 +1,44 @@
 import type { ReactNode } from 'react';
+import { PixelSprite } from '../components/pixel/PixelSprite';
+import { TRAINER_SPRITES, pokemonSprite } from '../components/pixel/sprites';
 
 /**
  * Markdown mínimo y seguro para las novedades: ## títulos, listas con "-", citas con ">",
  * **negrita**, *cursiva* y [enlaces](https://...). Genera elementos de React, nunca HTML
  * crudo, así que no hay riesgo de inyección aunque cualquiera pueda publicar.
+ *
+ * Dos extras para las noticias:
+ * - `![Pie de foto](sprite:p-mile)` o `![Pie](pokemon:skarmory)`: una «foto» con el sprite.
+ * - Un bloque que empieza por `!!! Título` es un recuadro destacado con ese título.
  */
 export function renderMarkdown(src: string): ReactNode[] {
   const blocks = src.replace(/\r\n/g, '\n').split(/\n{2,}/);
   return blocks.map((raw, i) => {
     const block = raw.trim();
     if (!block) return null;
+    const photo = /^!\[([^\]]*)\]\((sprite|pokemon):([\w-]+)\)$/.exec(block);
+    if (photo) {
+      const [, caption, kind, id] = photo;
+      const sprite = kind === 'sprite' ? TRAINER_SPRITES[id] : pokemonSprite(id);
+      if (!sprite) return <p key={i}>{inline(caption)}</p>;
+      return (
+        <figure key={i} className="md-photo">
+          <span className="md-photo__frame" aria-hidden="true">
+            <PixelSprite sprite={sprite} scale={kind === 'sprite' ? 5 : 4} />
+          </span>
+          {caption && <figcaption>{inline(caption)}</figcaption>}
+        </figure>
+      );
+    }
+    if (block.startsWith('!!! ')) {
+      const [first, ...rest] = block.split('\n');
+      return (
+        <aside key={i} className="md-box">
+          <p className="md-box__title">{inline(first.slice(4))}</p>
+          {rest.length > 0 && <p>{inline(rest.join(' '))}</p>}
+        </aside>
+      );
+    }
     if (block.startsWith('### ')) return <h4 key={i}>{inline(block.slice(4))}</h4>;
     if (block.startsWith('## ')) return <h3 key={i}>{inline(block.slice(3))}</h3>;
     if (block.startsWith('# ')) return <h3 key={i}>{inline(block.slice(2))}</h3>;

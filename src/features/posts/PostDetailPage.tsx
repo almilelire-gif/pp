@@ -11,8 +11,9 @@ import { useLeague } from '../../data/LeagueProvider';
 import { categoryLabel, type PostStatus } from '../../data/types';
 import { formatDate, readingMinutes } from '../../lib/format';
 import { renderMarkdown } from '../../lib/markdown';
+import { NEWSPAPER_NAME, Newspaper } from './Newspaper';
 
-const BIOME_BY_CATEGORY = { anuncio: 'meadow', cronica: 'coast', normativa: 'snow', resultado: 'volcano' } as const;
+const BIOME_BY_CATEGORY = { anuncio: 'meadow', cronica: 'coast', normativa: 'snow', resultado: 'volcano', prensa: 'meadow' } as const;
 
 export default function PostDetailPage() {
   const { id } = useParams();
@@ -45,6 +46,11 @@ export default function PostDetailPage() {
   const older = idx >= 0 && idx < published.length - 1 ? published[idx + 1] : null;
   const name = (pid: string) => playersById.get(pid)?.name ?? '';
   const date = post.publishedAt ?? post.createdAt;
+  const isPaper = post.category === 'prensa';
+  // Número de edición: el orden de esta noticia entre las de Prensa publicadas.
+  const edition = isPaper
+    ? published.filter((p) => p.category === 'prensa').reverse().findIndex((p) => p.id === post.id) + 1 || 1
+    : 0;
 
   const changeStatus = async (status: PostStatus, message: string) => {
     if (!repo) return;
@@ -61,7 +67,13 @@ export default function PostDetailPage() {
 
   return (
     <>
-      <PageHeader title={post.title} biome={BIOME_BY_CATEGORY[post.category]} seed={post.title.length * 7}>
+      <PageHeader
+        title={isPaper ? NEWSPAPER_NAME : post.title}
+        lead={isPaper ? 'El periódico de la liga, desde la hierba alta' : undefined}
+        biome={BIOME_BY_CATEGORY[post.category]}
+        seed={post.title.length * 7}
+        className={isPaper ? 'page-head--paper' : undefined}
+      >
         <p className="page-head__meta">
           <span className={`cat cat--${post.category}`}>{categoryLabel(post.category)}</span>
           {post.status !== 'published' && <span className="tag">{post.status === 'draft' ? 'Borrador' : 'Archivada'}</span>}
@@ -70,17 +82,23 @@ export default function PostDetailPage() {
 
       <article className="container article">
         <div className="article__main">
-          <div className="article__byline">
-            {author && <Avatar player={author} size="m" />}
-            <div>
-              <p className="article__author">{post.authorName}</p>
-              <p className="muted">
-                <time dateTime={date.toISOString()}>{formatDate(date)}</time>, {readingMinutes(post.body)} min de lectura
-              </p>
-            </div>
-          </div>
-          {post.excerpt && <p className="article__lead">{post.excerpt}</p>}
-          <div className="prose">{renderMarkdown(post.body)}</div>
+          {isPaper ? (
+            <Newspaper post={post} edition={edition} date={date} />
+          ) : (
+            <>
+              <div className="article__byline">
+                {author && <Avatar player={author} size="m" />}
+                <div>
+                  <p className="article__author">{post.authorName}</p>
+                  <p className="muted">
+                    <time dateTime={date.toISOString()}>{formatDate(date)}</time>, {readingMinutes(post.body)} min de lectura
+                  </p>
+                </div>
+              </div>
+              {post.excerpt && <p className="article__lead">{post.excerpt}</p>}
+              <div className="prose">{renderMarkdown(post.body)}</div>
+            </>
+          )}
 
           {canEdit && (
             <div className="article__admin">

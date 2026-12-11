@@ -98,7 +98,7 @@ export interface Match {
 
 export type MatchInput = Omit<Match, 'id' | 'winnerId' | 'createdBy'>;
 
-export type PostCategory = 'anuncio' | 'cronica' | 'normativa' | 'resultado';
+export type PostCategory = 'anuncio' | 'cronica' | 'normativa' | 'resultado' | 'prensa';
 export type PostStatus = 'published' | 'draft' | 'archived';
 
 export interface Post {
@@ -155,6 +155,8 @@ export const POST_CATEGORIES: { value: PostCategory; label: string; plural: stri
   { value: 'cronica', label: 'Crónica', plural: 'Crónicas' },
   { value: 'normativa', label: 'Normativa', plural: 'Normativa' },
   { value: 'resultado', label: 'Resultado', plural: 'Resultados' },
+  // Noticias en broma: se ven como la portada de un periódico.
+  { value: 'prensa', label: 'Prensa', plural: 'Prensa' },
 ];
 
 export function categoryLabel(c: PostCategory): string {

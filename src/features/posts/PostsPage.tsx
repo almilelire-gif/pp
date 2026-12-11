@@ -46,7 +46,7 @@ export default function PostsPage() {
 
   return (
     <>
-      <PageHeader title="Novedades" lead="Anuncios, crónicas, normas y resultados escritos por la pandilla." seed={21}>
+      <PageHeader title="Novedades" lead="Anuncios, crónicas, normas, resultados y la prensa de la liga, escritos por la pandilla." seed={21}>
         {isMember && <Link to="/publicar" className="btn btn--primary">Nueva novedad</Link>}
       </PageHeader>
 

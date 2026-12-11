@@ -9,12 +9,13 @@ interface PageHeaderProps {
   biome?: Biome;
   seed?: number;
   children?: ReactNode;
+  className?: string;
 }
 
 /** Cabecera de sección: una franja de paisaje corta con el título encima. */
-export function PageHeader({ title, lead, biome = 'meadow', seed = 5, children }: PageHeaderProps) {
+export function PageHeader({ title, lead, biome = 'meadow', seed = 5, children, className }: PageHeaderProps) {
   return (
-    <header className={`page-head page-head--${biome}`}>
+    <header className={`page-head page-head--${biome}${className ? ` ${className}` : ''}`}>
       <PixelScene biome={biome} seed={seed} w={320} h={96} horizon={0.7} clearLeft className="page-head__scene" />
       <div className="container page-head__content">
         <h1 className="page-head__title">{title}</h1>
