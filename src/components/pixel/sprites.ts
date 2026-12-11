@@ -385,6 +385,38 @@ export const GENERIC_TRAINER: Sprite = sprite([
     '....kkkkk..kkkkk....',
 ]);
 
+/** Efectos pequeños para las animaciones de cada ficha (ver profileFx.ts). */
+export const FX_SPRITES = {
+  /** Destello del guiño. */
+  sparkle: sprite([
+    '..k..',
+    '..k..',
+    'kkwkk',
+    '..k..',
+    '..k..',
+  ]),
+  /** Chispa de Pikachu. */
+  bolt: sprite([
+    '...kk',
+    '..kwk',
+    '.kwk.',
+    'kwwwk',
+    '.kwk.',
+    'kwk..',
+    'kk...',
+  ]),
+  /** Pluma de acero de Skarmory. */
+  feather: sprite([
+    '..k',
+    '.kl',
+    'klw',
+    'klk',
+    'klk',
+    'kk.',
+    'k..',
+  ]),
+} satisfies Record<string, Sprite>;
+
 /** Para quien aún no ha elegido Pokémon favorito. */
 export const POKE_BALL: Sprite = sprite([
     '....kkkkkk....',

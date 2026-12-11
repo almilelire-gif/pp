@@ -2370,3 +2370,216 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Bocadillo de la ficha: lo que dice cada entrenador, con la cola apuntándole. */
+.lcd__say {
+  position: relative;
+  justify-self: start;
+  max-width: min(100%, 28ch);
+  margin: 0 0 16px;
+  padding: 6px 10px;
+  border: 2px solid #23331b;
+  border-radius: 4px;
+  background: #e3ecbd;
+  font-size: 13px;
+  line-height: 1.35;
+  animation: say-in 0.3s steps(3) 0.2s both;
+}
+
+/* Cola en escalera de píxeles: la oscura hace de borde y la clara la rellena. */
+.lcd__say::before,
+.lcd__say::after {
+  position: absolute;
+  top: 100%;
+  content: '';
+}
+
+.lcd__say::before {
+  left: 22px;
+  width: 12px;
+  height: 12px;
+  background: #23331b;
+  clip-path: polygon(0 0, 100% 0, 100% 4px, 8px 4px, 8px 8px, 4px 8px, 4px 100%, 0 100%);
+}
+
+.lcd__say::after {
+  top: calc(100% - 2px);
+  left: 24px;
+  width: 8px;
+  height: 8px;
+  background: #e3ecbd;
+  clip-path: polygon(0 0, 100% 0, 100% 2px, 4px 2px, 4px 6px, 0 6px);
+}
+
+@keyframes say-in {
+  from { scale: 0.6; opacity: 0; }
+}
+
+/* Animaciones propias de cada ficha. --px es el tamaño de un píxel del sprite. */
+.fx > * {
+  position: relative;
+}
+
+.fx > [class^='fx__'] {
+  position: absolute;
+  z-index: 1;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.fx [class^='fx__'] svg {
+  display: block;
+}
+
+/* Andres: respira despacio y bosteza zetas. */
+.fx--yawn .lcd__trainer {
+  animation: breathe 2.6s steps(1) infinite;
+}
+
+.fx__zzz {
+  top: calc(var(--px) * -2);
+  left: calc(var(--px) * 17);
+  font-size: 12px;
+  color: #4f6a3a;
+}
+
+.fx__zzz i {
+  position: absolute;
+  font-style: normal;
+  opacity: 0;
+  animation: zzz 3s steps(6) infinite;
+  animation-delay: calc(var(--z, 0) * 1s);
+}
+
+.fx__zzz i:nth-child(2) { --z: 1; }
+.fx__zzz i:nth-child(3) { --z: 2; font-size: 15px; }
+
+/* Prego: saltitos de la risa. */
+.fx--laugh .lcd__trainer {
+  animation: hop 2.4s steps(1) infinite;
+}
+
+@keyframes hop {
+  0%, 40%, 100% { translate: 0 0; }
+  8%, 24% { translate: 0 calc(var(--px) * -2); }
+  16%, 32% { translate: 0 0; }
+}
+
+.fx__ja {
+  top: 0;
+  left: calc(var(--px) * 17);
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.fx__ja i {
+  font-style: normal;
+  opacity: 0;
+  animation: ja 2.4s steps(1) infinite;
+}
+
+.fx__ja i:nth-child(2) {
+  margin-left: 10px;
+  animation-delay: 0.2s;
+}
+
+@keyframes ja {
+  4%, 40% { opacity: 1; }
+  44% { opacity: 0; }
+}
+
+/* Frodo: destello junto al ojo del guiño. */
+.fx--wink .lcd__trainer {
+  animation: sway 3s steps(1) infinite;
+}
+
+@keyframes sway {
+  0%, 100% { translate: 0 0; }
+  50% { translate: calc(var(--px) * 1) 0; }
+}
+
+.fx__sparkle {
+  top: calc(var(--px) * 8);
+  left: calc(var(--px) * 16);
+  opacity: 0;
+  animation: sparkle 3s steps(1) infinite;
+}
+
+@keyframes sparkle {
+  10% { opacity: 1; scale: 0.6; }
+  16% { opacity: 1; scale: 1; }
+  28% { opacity: 1; scale: 0.6; }
+  34% { opacity: 0; }
+}
+
+/* Isma: chispas a los lados, como Pikachu. */
+.fx--spark .lcd__trainer {
+  animation: jolt 1.6s steps(1) infinite;
+}
+
+@keyframes jolt {
+  0%, 30%, 100% { translate: 0 0; }
+  10% { translate: calc(var(--px) * -0.5) 0; }
+  20% { translate: calc(var(--px) * 0.5) 0; }
+}
+
+.fx__bolt {
+  top: calc(var(--px) * 9);
+  opacity: 0;
+  animation: bolt 1.6s steps(1) infinite;
+}
+
+.fx__bolt--l {
+  left: calc(var(--px) * -4);
+}
+
+.fx__bolt--r {
+  left: calc(var(--px) * 19);
+  animation-delay: 0.8s;
+}
+
+@keyframes bolt {
+  0% { opacity: 1; }
+  25% { opacity: 0; }
+}
+
+/* Mile: una pluma de Skarmory cae balanceándose hasta el suelo. */
+.fx__feather {
+  top: calc(var(--px) * -6);
+  left: calc(var(--px) * 19);
+  opacity: 0;
+  animation: feather 4s steps(16) infinite;
+}
+
+@keyframes feather {
+  0% { opacity: 0; translate: 0 0; }
+  8% { opacity: 1; }
+  25% { translate: calc(var(--px) * 3) calc(var(--px) * 12); }
+  50% { translate: calc(var(--px) * 0) calc(var(--px) * 24); }
+  75% { translate: calc(var(--px) * 3) calc(var(--px) * 36); opacity: 1; }
+  90%, 100% { translate: calc(var(--px) * 2) calc(var(--px) * 42); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcd__say,
+  .fx .lcd__trainer,
+  .fx > [class^='fx__'],
+  .fx__zzz i,
+  .fx__ja i {
+    animation: none !important;
+  }
+
+  /* Sin movimiento, cada efecto se queda quieto en su sitio. */
+  .fx__sparkle,
+  .fx__bolt,
+  .fx__ja i,
+  .fx__zzz i:nth-child(3) {
+    opacity: 1;
+  }
+
+  .fx__feather {
+    opacity: 1;
+    translate: calc(var(--px) * 2) calc(var(--px) * 20);
+  }
+}

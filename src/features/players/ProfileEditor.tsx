@@ -56,6 +56,7 @@ export function ProfileEditor({ player, open, onClose }: { player: Player; open:
         <label className="field">
           <span className="field__label">Lema</span>
           <input className="field__control" value={motto} onChange={(e) => setMotto(e.target.value)} placeholder="Una frase que te defina en combate" maxLength={120} />
+          <span className="field__hint">Es lo que dices en el bocadillo de tu ficha.</span>
         </label>
         {error && <p className="field__error" role="alert">{error}</p>}
       </form>

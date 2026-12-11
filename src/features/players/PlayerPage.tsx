@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { GbStage } from '../../components/pixel/GbStage';
+import { PROFILE_FX, profileLine } from '../../components/pixel/profileFx';
 import { Avatar } from '../../components/ui/Avatar';
 import { Score } from '../../components/ui/Score';
 import { EmptyState, Loading } from '../../components/ui/States';
@@ -35,11 +36,12 @@ export default function PlayerPage() {
   const { history: h, current: c } = profile;
   const name = (pid: string) => playersById.get(pid)?.name ?? '?';
   // Cada uno puede retocar su propia ficha; un admin, cualquiera.
+  const say = profileLine(p);
   const canEdit = Boolean(user?.member && (user.member.playerId === p.id || user.member.role === 'admin'));
 
   return (
     <>
-      <PageHeader title={p.name} lead={p.motto || undefined} biome="meadow" seed={18 + p.name.length}>
+      <PageHeader title={p.name} biome="meadow" seed={18 + p.name.length}>
         {canEdit && (
           <button type="button" className="btn btn--glass" onClick={() => setEditing(true)}>Editar mi ficha</button>
         )}
@@ -48,7 +50,13 @@ export default function PlayerPage() {
         <div className="profile__top">
           <div className="profile__screen">
             <div className="lcd lcd--profile">
-              <GbStage player={p} scale={1.5} animate={false} />
+              {say && (
+                <p className="lcd__say">
+                  <span className="sr-only">{p.name} dice: </span>
+                  {say}
+                </p>
+              )}
+              <GbStage player={p} scale={1.5} animate={false} fx={PROFILE_FX[p.id]?.fx} />
             </div>
           </div>
 
