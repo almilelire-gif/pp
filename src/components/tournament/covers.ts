@@ -6,5 +6,5 @@ import copaFundadores from '../../assets/covers/copa-fundadores.webp';
  * con su paisaje.
  */
 export const COVERS: Record<string, { src: string; width: number; height: number }> = {
-  'copa-fundadores': { src: copaFundadores, width: 720, height: 661 },
+  'copa-fundadores': { src: copaFundadores, width: 720, height: 660 },
 };
