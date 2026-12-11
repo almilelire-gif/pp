@@ -158,7 +158,8 @@
 
 .wild-alt,
 .wild-air,
-.wild-z {
+.wild-trail,
+.wild-splash {
   opacity: 0;
 }
 
@@ -194,11 +195,17 @@
 }
 
 .wild--peck .wild-fr,
+.wild--lurk .wild-fr,
 .wild-rest .wild-fr {
-  animation: wild-peck-a 4.2s infinite;
+  animation: wild-peck-a var(--wild-dur, 4.2s) infinite;
+}
+
+.wild-rest .wild-fr {
+  animation-duration: 4.2s;
 }
 
 .wild--peck .wild-alt,
+.wild--lurk .wild-alt,
 .wild-rest .wild-alt {
   animation-name: wild-peck-b;
 }
@@ -208,8 +215,26 @@
   animation: wild-a 0.9s infinite;
 }
 
-.wild--run .wild-fr {
-  animation: wild-a 0.24s infinite;
+.wild--run .wild-fr,
+.wild--scuttle .wild-fr,
+.wild--leap .wild-fr {
+  animation: wild-a 0.3s infinite;
+}
+
+.wild--ponyta .wild-fr {
+  animation-duration: 0.2s;
+}
+
+.wild--flicker .wild-fr {
+  animation: wild-a 0.5s infinite;
+}
+
+.wild--glide .wild-fr {
+  animation: wild-a 1.1s infinite;
+}
+
+.wild--puff .wild-fr {
+  animation: wild-a 3.6s infinite;
 }
 
 .wild--flutter .wild-fr,
@@ -224,6 +249,11 @@
 .wild--crawl .wild-alt,
 .wild--climb .wild-alt,
 .wild--run .wild-alt,
+.wild--scuttle .wild-alt,
+.wild--leap .wild-alt,
+.wild--flicker .wild-alt,
+.wild--glide .wild-alt,
+.wild--puff .wild-alt,
 .wild--flutter .wild-alt,
 .wild-air .wild-alt,
 .wild--sleep .wild-alt {
@@ -284,7 +314,7 @@
 
 @keyframes wild-peek {
   0%, 55% { transform: translateY(0); }
-  60%, 76% { transform: translateY(-6px); }
+  60%, 76% { transform: translateY(var(--rise)); }
   82%, 100% { transform: translateY(0); }
 }
 
@@ -310,8 +340,80 @@
   75% { transform: translate(5px, 3px); }
 }
 
-/* Bulbasaur dormido: respira y echa zetas. */
-.wild-z {
+/* Spheal: cruza rodando, en cuartos de vuelta. */
+.wild--roll {
+  animation: wild-run 22s steps(200) infinite;
+}
+
+.wild-spin {
+  transform-origin: center;
+  animation: wild-spin 0.8s steps(4) infinite;
+}
+
+@keyframes wild-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Krabby: de lado hasta un punto y vuelta atrás, sin girarse. */
+.wild--scuttle {
+  animation: wild-scuttle 8s steps(8) infinite;
+}
+
+@keyframes wild-scuttle {
+  0%, 10% { transform: translateX(var(--from)); }
+  50%, 60% { transform: translateX(var(--to)); }
+  100% { transform: translateX(var(--from)); }
+}
+
+/* Magikarp: salta del agua, chapotea y vuelve a caer. */
+.wild--leap {
+  animation: wild-leap 9s steps(4) infinite;
+}
+
+@keyframes wild-leap {
+  0%, 62% { transform: translate(0, 0); }
+  68% { transform: translate(4px, calc(var(--rise) * 0.8)); }
+  74% { transform: translate(8px, var(--rise)); }
+  80% { transform: translate(12px, calc(var(--rise) * 0.8)); }
+  86%, 100% { transform: translate(16px, 0); }
+}
+
+.wild-splash {
+  animation: wild-splash 9s infinite;
+}
+
+@keyframes wild-splash {
+  0%, 61.9% { opacity: 0; transform: translateX(0); }
+  62%, 65.9% { opacity: 1; transform: translateX(0); }
+  66%, 85.9% { opacity: 0; transform: translateX(calc(16px * var(--dir))); }
+  86%, 89.9% { opacity: 1; transform: translateX(calc(16px * var(--dir))); }
+  90%, 100% { opacity: 0; transform: translateX(0); }
+}
+
+/* Wingull: planea desde la zona libre del cielo hasta salir por el borde. */
+.wild--glide {
+  animation: wild-glide 26s steps(130) infinite;
+}
+
+@keyframes wild-glide {
+  0% { transform: translate(var(--from), 0); opacity: 0; }
+  4% { opacity: 1; }
+  25% { transform: translate(calc(var(--to) * 0.25), -3px); }
+  50% { transform: translate(calc(var(--to) * 0.5), 0); }
+  75% { transform: translate(calc(var(--to) * 0.75), 3px); }
+  100% { transform: translate(var(--to), 0); opacity: 1; }
+}
+
+/* En el móvil el texto ocupa todo el ancho del cielo: allí no planea ni salta nadie. */
+@media (max-width: 640px) {
+  .wild--glide,
+  .wild--leap {
+    display: none;
+  }
+}
+
+/* Bulbasaur dormido echa zetas; Torkoal, bocanadas de humo. */
+.wild-trail {
   animation: wild-z 3.2s steps(6) infinite;
 }
 

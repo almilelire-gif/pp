@@ -454,5 +454,6 @@ export function buildScene(o: SceneOptions): { layers: SceneLayer[]; terrain: Te
     layers.push({ key: 'snowfall', depth: 0, content: <g className="px-anim px-snow" style={{ ['--px-h' as string]: `${h}px` }}><Rects runs={flakes} /></g> });
   }
 
-  return { layers, terrain: { w, h, ground: nearRidge, tree: treeInfo } };
+  const sea = biome === 'coast' ? horizonY - Math.round(h * 0.02) : undefined;
+  return { layers, terrain: { w, h, ground: nearRidge, mid: midRidge, horizon: horizonY, sea, tree: treeInfo } };
 }

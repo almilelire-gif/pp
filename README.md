@@ -320,7 +320,15 @@ En su ficha, y solo ahí, cada entrenador del grupo tiene una animación propia 
 
 ### Pokémon salvajes
 
-En los paisajes de las cabeceras, la portada y la página del torneo viven Pokémon salvajes. Hay uno escondido, otros que pasean, alguno dormido y otro posado en el árbol. Cambian en cada visita, salen de 3 a 5 por escena y solo en la franja de suelo libre. Con «reducir movimiento» activado se quedan quietos, y cuando la escena no se ve se paran. Por ahora solo los de la pradera (`src/components/pixel/wild/meadow.ts`): Pidgey, Caterpie, Oddish, Rattata, Butterfree y Bulbasaur. Quién vive en cada paisaje y cómo se coloca está en `wild/place.ts`, y sus animaciones al final de `styles/pixel.css`. Una escena los lleva si se le pasa `wild` a `PixelScene`.
+En los paisajes de las cabeceras, la portada y la página del torneo viven Pokémon salvajes:
+- **Pradera:** Pidgey, Caterpie, Oddish, Rattata, Butterfree y Bulbasaur.
+- **Costa:** Magikarp, Krabby, Psyduck, Wingull y Staryu.
+- **Nieve:** Snorunt, Swinub, Spheal, Delibird y Sneasel.
+- **Volcán:** Charmander, Slugma, Ponyta, Torkoal y Numel.
+
+Unos se esconden, otros pasean, ruedan, saltan del agua o duermen. Cambian en cada visita y salen de 3 a 5 por escena, solo en el suelo libre de texto; los que van por el cielo o saltan, solo en la parte sin texto y nunca en el móvil. Con «reducir movimiento» activado se quedan quietos, y cuando la escena no se ve se paran.
+
+Los dibujos están en `src/components/pixel/wild/` (un archivo por paisaje). Quién vive dónde y qué hace está en `wild/place.ts`, y las animaciones, al final de `styles/pixel.css`. Una escena los lleva si se le pasa `wild` a `PixelScene`.
 
 ### Medallas de torneo
 

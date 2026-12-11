@@ -9,15 +9,37 @@ export interface WildSpecies {
 /**
  * Lo que hace en la escena:
  * - perch: posado en la copa del árbol; de vez en cuando echa a volar y vuelve.
- * - peck: en el suelo, picoteando.
+ * - peck: quieto, y a ratos cambia de postura (picotea, parpadea, brilla).
  * - climb: trepando por el tronco, muy despacio.
- * - crawl: avanzando por la hierba y dando la vuelta.
- * - hide: escondido en la hierba; solo asoman las hojas y a ratos saca la cabeza.
+ * - crawl: avanzando por el suelo y dando la vuelta.
+ * - scuttle: avanzando de lado y volviendo, sin darse la vuelta (Krabby).
+ * - hide: escondido; solo asoma la parte de arriba y a ratos saca la cabeza.
+ * - lurk: escondido del todo; solo se le ven los ojos, que parpadean.
  * - run: cruza la escena corriendo de punta a punta.
- * - flutter: revoloteando sobre la hierba.
+ * - roll: cruza la escena rodando.
+ * - flutter: revoloteando sobre el suelo.
+ * - glide: planeando por el cielo.
+ * - leap: salta del agua y vuelve a caer.
+ * - flicker: quieto, con una llama que parpadea.
+ * - puff: quieto, echando humo.
  * - sleep: durmiendo, respira y echa zetas.
  */
-export type WildBehavior = 'perch' | 'peck' | 'climb' | 'crawl' | 'hide' | 'run' | 'flutter' | 'sleep';
+export type WildBehavior =
+  | 'perch'
+  | 'peck'
+  | 'climb'
+  | 'crawl'
+  | 'scuttle'
+  | 'hide'
+  | 'lurk'
+  | 'run'
+  | 'roll'
+  | 'flutter'
+  | 'glide'
+  | 'leap'
+  | 'flicker'
+  | 'puff'
+  | 'sleep';
 
 export interface WildPlacement {
   species: WildSpecies;
@@ -33,6 +55,11 @@ export interface WildPlacement {
   /** Recorrido de su paseo, en píxeles de la escena (crawl, climb, run). */
   from?: number;
   to?: number;
+  /** Escondidos: filas que asoman en reposo y cuánto suben al asomarse. */
+  visible?: number;
+  rise?: number;
+  /** Charco de colores a ras de suelo, delante de un escondido (la lava de Slugma). */
+  pool?: [string, string];
 }
 
 /** Lo que la escena sabe de su terreno, para poner a cada Pokémon con los pies en el suelo. */
@@ -41,6 +68,11 @@ export interface Terrain {
   h: number;
   /** Altura del suelo del primer plano en cada columna. */
   ground: readonly number[];
+  /** Altura del plano medio (la arena en la costa) y del horizonte. */
+  mid: readonly number[];
+  horizon: number;
+  /** Primera fila del mar, solo en la costa. */
+  sea?: number;
   tree?: { x: number; ground: number; trunkTop: number; canopyTop: number };
 }
 
