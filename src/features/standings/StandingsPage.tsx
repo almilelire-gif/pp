@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States';
 import { Tabs } from '../../components/ui/Tabs';
 import { LEAGUE } from '../../config/league';
 import { useLeague } from '../../data/LeagueProvider';
-import { computeStandings, type StandingRow } from '../../data/standings';
+import { computeStandings, tournamentStandings, type StandingRow } from '../../data/standings';
 import { formatPercent } from '../../lib/format';
 import { useParamsUpdater } from '../../lib/useParamsUpdater';
 
@@ -28,6 +28,10 @@ export default function StandingsPage() {
     });
 
   const rows = useMemo(() => {
+    // La tabla oficial de un torneo usa su propio sistema de puntos y el arrastre de jornadas previas.
+    if (tournament && (phase === 'grupo' || (phase === 'todo' && !tournament.knockout))) {
+      return tournamentStandings(tournament, matches, players);
+    }
     const scoped = matches
       .filter((m) => !tournament || m.tournamentId === tournament.id)
       .filter((m) => phase === 'todo' || m.stage === phase);

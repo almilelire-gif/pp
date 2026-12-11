@@ -1,4 +1,4 @@
-import { computeStandings, type StandingRow } from '../../data/standings';
+import { tournamentStandings, type StandingRow } from '../../data/standings';
 import type { Match, Player, Tournament, TournamentRule } from '../../data/types';
 
 export type GraphView = 'cuadro' | 'formato' | 'temporada';
@@ -42,7 +42,7 @@ export function buildGraph(
 
 function bracketGraph(t: Tournament, all: Match[], players: Player[], vertical: boolean): Graph {
   const matches = all.filter((m) => m.tournamentId === t.id);
-  const group = computeStandings(matches.filter((m) => m.stage === 'grupo'), players);
+  const group = tournamentStandings(t, all, players);
   const semis = matches.filter((m) => m.round === 'Semifinal').sort((a, b) => a.playedAt.getTime() - b.playedAt.getTime());
   const final = matches.find((m) => m.round === 'Final') ?? null;
 

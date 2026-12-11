@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useToast } from '../../components/ui/Toast';
 import { useLeague } from '../../data/LeagueProvider';
-import { KNOCKOUT_ROUNDS, type MatchInput } from '../../data/types';
+import { KNOCKOUT_ROUNDS, matchdayFromRound, type MatchInput } from '../../data/types';
 
 const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const parseTeam = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 6);
@@ -46,10 +46,12 @@ export function MatchForm({ onDone, formId }: { onDone: (id: string) => void; fo
     if (sa === sb) return setError('No hay empates: el marcador tiene que tener un ganador.');
     if (!repo || !user) return setError('Necesitas entrar como miembro para registrar combates.');
 
+    const stage = (KNOCKOUT_ROUNDS as readonly string[]).includes(round.trim()) ? 'eliminatoria' : 'grupo';
     const input: MatchInput = {
       tournamentId,
-      stage: (KNOCKOUT_ROUNDS as readonly string[]).includes(round) ? 'eliminatoria' : 'grupo',
+      stage,
       round: round.trim(),
+      matchday: matchdayFromRound(stage, round),
       playedAt: new Date(playedAt),
       playerAId,
       playerBId,

@@ -7,7 +7,7 @@ import { Avatar } from '../../components/ui/Avatar';
 import { FormDots } from '../../components/ui/Score';
 import { EmptyState, Loading } from '../../components/ui/States';
 import { useLeague } from '../../data/LeagueProvider';
-import { computeStandings } from '../../data/standings';
+import { tournamentStandings } from '../../data/standings';
 import { categoryLabel } from '../../data/types';
 import { formatDate, formatWeekday } from '../../lib/format';
 
@@ -18,7 +18,7 @@ export default function TournamentPage() {
   const { tournaments, matches, players, playersById, posts, ready } = useLeague();
   const t = tournaments.find((x) => x.id === id);
   const tMatches = useMemo(() => matches.filter((m) => m.tournamentId === id), [matches, id]);
-  const group = useMemo(() => computeStandings(tMatches.filter((m) => m.stage === 'grupo'), players), [tMatches, players]);
+  const group = useMemo(() => (t ? tournamentStandings(t, matches, players) : []), [t, matches, players]);
 
   if (!ready.tournaments) return <div className="page-loading"><Loading /></div>;
   if (!t) {

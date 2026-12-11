@@ -29,7 +29,7 @@ import {
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { firebaseConfig, useEmulators } from '../../lib/firebase';
-import type { Match, Member, Player, Post, PostInput, SessionUser, Tournament } from '../types';
+import { matchdayFromRound, type Match, type Member, type Player, type Post, type PostInput, type SessionUser, type Tournament } from '../types';
 import type { AuthGateway, Backend, LeagueRepository, OnError } from './types';
 
 /*
@@ -61,6 +61,12 @@ const toTournament = (s: QueryDocumentSnapshot<DocumentData>): Tournament => {
     nextMatchLabel: (d.nextMatchLabel as string) ?? null,
     winnerId: (d.winnerId as string) ?? null,
     rules: (d.rules as Tournament['rules']) ?? [],
+    // Torneos guardados antes de que existiera el formato flexible: eliminatoria clásica.
+    scoring: d.scoring === 'partidas' ? 'partidas' : 'victorias',
+    gamesPerMatch: typeof d.gamesPerMatch === 'number' ? d.gamesPerMatch : 3,
+    knockout: typeof d.knockout === 'boolean' ? d.knockout : true,
+    playerIds: Array.isArray(d.playerIds) ? (d.playerIds as string[]) : [],
+    carryOver: (d.carryOver as Tournament['carryOver']) ?? null,
   };
 };
 
@@ -72,6 +78,7 @@ const toMatch = (s: QueryDocumentSnapshot<DocumentData>): Match => {
     teamA: (d.teamA as string[]) ?? [],
     teamB: (d.teamB as string[]) ?? [],
     notes: (d.notes as string) ?? '',
+    matchday: typeof d.matchday === 'number' ? d.matchday : matchdayFromRound(d.stage as Match['stage'], d.round as string),
   };
 };
 
@@ -163,6 +170,7 @@ export function createFirestoreBackend(): Backend {
         tournamentId: input.tournamentId,
         stage: input.stage,
         round: input.round,
+        matchday: input.matchday,
         playedAt: Timestamp.fromDate(input.playedAt),
         playerAId: input.playerAId,
         playerBId: input.playerBId,

@@ -1,23 +1,34 @@
 import { buildSeed, type SeedData } from '../seed';
-import type { Match, Post, SessionUser } from '../types';
+import { matchdayFromRound, type Match, type Player, type Post, type SessionUser, type Tournament } from '../types';
 import type { AuthGateway, Backend, DemoAccount, LeagueRepository } from './types';
 
 /**
  * Modo demo: los datos de ejemplo viven en memoria y lo que publiques se guarda en
  * localStorage, así puedes probar todo el flujo sin crear un proyecto de Firebase.
  */
-const STORAGE_KEY = 'hierba-alta-demo-v1';
+// v2: los combates llevan jornada y los torneos su formato de puntuación.
+const STORAGE_KEY = 'hierba-alta-demo-v2';
 const SESSION_KEY = 'hierba-alta-demo-session';
 const LATENCY = 260;
 
-type Stored = { posts: Post[]; matches: Match[] };
+type Stored = { posts: Post[]; matches: Match[]; players?: Player[]; tournaments?: Tournament[] };
 
-function revive(stored: Stored): Stored {
+function revive(stored: Stored): Partial<SeedData> {
   const d = (v: unknown) => (v ? new Date(v as string) : null);
-  return {
+  const out: Partial<SeedData> = {
     posts: stored.posts.map((p) => ({ ...p, createdAt: d(p.createdAt)!, updatedAt: d(p.updatedAt)!, publishedAt: d(p.publishedAt) })),
-    matches: stored.matches.map((m) => ({ ...m, playedAt: d(m.playedAt)! })),
+    matches: stored.matches.map((m) => ({ ...m, playedAt: d(m.playedAt)!, matchday: m.matchday ?? matchdayFromRound(m.stage, m.round) })),
   };
+  if (stored.players) out.players = stored.players;
+  if (stored.tournaments) {
+    out.tournaments = stored.tournaments.map((t) => ({
+      ...t,
+      startDate: d(t.startDate)!,
+      endDate: d(t.endDate),
+      nextMatchAt: d(t.nextMatchAt),
+    }));
+  }
+  return out;
 }
 
 function load(): SeedData {
@@ -41,7 +52,7 @@ function createStore() {
     set(patch: Partial<SeedData>) {
       state = { ...state, ...patch };
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ posts: state.posts, matches: state.matches }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ posts: state.posts, matches: state.matches, players: state.players, tournaments: state.tournaments } satisfies Stored));
       } catch {
         /* sin espacio o modo privado: seguimos en memoria */
       }

@@ -8,6 +8,7 @@ export interface Player {
   nickname: string;
   /** Color de entrenador, usado en avatares y gráficos. */
   color: string;
+  /** Puede estar vacío si aún no lo ha elegido. */
   favoritePokemon: string;
   motto?: string;
 }
@@ -17,6 +18,29 @@ export type TournamentStatus = 'upcoming' | 'live' | 'finished';
 export interface TournamentRule {
   label: string;
   detail: string;
+}
+
+/**
+ * Cómo se puntúa un torneo.
+ * - `partidas`: cada partida ganada vale 1 punto (PTS) y cada perdida suma en contra (PC).
+ *   Un combate son siempre `gamesPerMatch` partidas, todas se juegan: 3-0, 2-1, 1-2 o 0-3.
+ * - `victorias`: el combate ganado vale `LEAGUE.pointsPerWin`; se juega al mejor de `gamesPerMatch`.
+ */
+export type Scoring = 'partidas' | 'victorias';
+
+/** Puntos que un torneo arrastra de antes de registrar cada combate (p. ej. jornadas apuntadas en papel). */
+export interface CarryOverRow {
+  playerId: string;
+  gamesFor: number;
+  gamesAgainst: number;
+}
+
+export interface CarryOver {
+  /** Texto visible, p. ej. "Jornadas 1 a 3 (resumen)". */
+  label: string;
+  /** Cuántas jornadas cubre: la siguiente que se registre será la `matchdays + 1`. */
+  matchdays: number;
+  rows: CarryOverRow[];
 }
 
 export interface Tournament {
@@ -35,6 +59,14 @@ export interface Tournament {
   /** Fecha prevista del próximo combate (p. ej. la final) si el torneo sigue en juego. */
   nextMatchAt: Date | null;
   nextMatchLabel: string | null;
+  scoring: Scoring;
+  /** Partidas por combate: las que se juegan siempre (`partidas`) o el "al mejor de" (`victorias`). */
+  gamesPerMatch: number;
+  /** Si después de la liguilla hay eliminatoria (semifinales y final). */
+  knockout: boolean;
+  /** Participantes. Vacío = cualquiera de la liga. */
+  playerIds: string[];
+  carryOver: CarryOver | null;
 }
 
 export type Stage = 'grupo' | 'eliminatoria';
@@ -47,6 +79,8 @@ export interface Match {
   tournamentId: string;
   stage: Stage;
   round: string;
+  /** Número de jornada en la liguilla; `null` en eliminatoria. */
+  matchday: number | null;
   playedAt: Date;
   playerAId: string;
   playerBId: string;
@@ -113,4 +147,11 @@ export const POST_CATEGORIES: { value: PostCategory; label: string; plural: stri
 
 export function categoryLabel(c: PostCategory): string {
   return POST_CATEGORIES.find((x) => x.value === c)?.label ?? c;
+}
+
+/** "Jornada 4" → 4. Los combates de eliminatoria no pertenecen a ninguna jornada. */
+export function matchdayFromRound(stage: Match['stage'], round: string): number | null {
+  if (stage !== 'grupo') return null;
+  const m = /(\d+)/.exec(round ?? '');
+  return m ? Number(m[1]) : null;
 }

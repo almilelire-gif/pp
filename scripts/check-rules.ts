@@ -120,6 +120,8 @@ async function main() {
   await adb.doc('posts/r-published').set({ ...base, title: 'Publicada', status: 'published', authorUid: editor.uid, publishedAt: now });
   await adb.doc('posts/r-draft').set({ ...base, title: 'Borrador', status: 'draft', authorUid: editor.uid, publishedAt: null });
   await adb.doc('posts/r-admins').set({ ...base, title: 'De la admin', status: 'published', authorUid: boss.uid, publishedAt: now });
+  await adb.doc('tournaments/rules-test').set({ name: 'Al mejor de 3', scoring: 'victorias', gamesPerMatch: 3 });
+  await adb.doc('tournaments/rules-liga').set({ name: 'Por partidas', scoring: 'partidas', gamesPerMatch: 3 });
 
 
   console.log('\nLectura');
@@ -174,8 +176,31 @@ async function main() {
   await expect('un entrenador contra sí mismo', false, () =>
     addDoc(collection(editor.db, 'matches'), match(editor.uid, { playerBId: 'p-a' })),
   );
-  await expect('editor borra un combate', false, () => deleteDoc(doc(editor.db, 'matches', matchId)));
-  await expect('admin borra un combate', true, () => deleteDoc(doc(boss.db, 'matches', matchId)));
+  await expect('combate de un torneo que no existe', false, () =>
+    addDoc(collection(editor.db, 'matches'), match(editor.uid, { tournamentId: 'no-existe' })),
+  );
+  await expect('torneo por partidas: 2-1 con jornada', true, () =>
+    addDoc(collection(editor.db, 'matches'), match(editor.uid, { tournamentId: 'rules-liga', matchday: 4 })),
+  );
+  await expect('torneo por partidas: 2-0 (falta una partida)', false, () =>
+    addDoc(collection(editor.db, 'matches'), match(editor.uid, { tournamentId: 'rules-liga', scoreB: 0 })),
+  );
+  await expect('jornada que no es un número', false, () =>
+    addDoc(collection(editor.db, 'matches'), match(editor.uid, { matchday: 'cuatro' })),
+  );
+  await expect('enlace de repetición que no es https', false, () =>
+    addDoc(collection(editor.db, 'matches'), match(editor.uid, { replayUrl: 'javascript:alert(1)' })),
+  );
+  await expect('editor corrige su combate', true, () =>
+    updateDoc(doc(editor.db, 'matches', matchId), { scoreA: 1, scoreB: 2, winnerId: 'p-b' }),
+  );
+  let otherId = '';
+  await expect('admin registra un combate', true, async () => {
+    otherId = (await addDoc(collection(boss.db, 'matches'), match(boss.uid))).id;
+  });
+  await expect('editor borra el combate de otro', false, () => deleteDoc(doc(editor.db, 'matches', otherId)));
+  await expect('editor borra su combate', true, () => deleteDoc(doc(editor.db, 'matches', matchId)));
+  await expect('admin borra cualquier combate', true, () => deleteDoc(doc(boss.db, 'matches', otherId)));
 
   console.log('\nAdministración');
   await expect('editor se hace admin a sí mismo', false, () => updateDoc(doc(editor.db, 'members', editor.uid), { role: 'admin' }));
@@ -185,7 +210,7 @@ async function main() {
   );
 
   // Limpieza.
-  await Promise.all([`members/${boss.uid}`, `members/${editor.uid}`, 'members/r-new', 'posts/r-published', 'posts/r-draft', 'posts/r-admins'].map((p) => adb.doc(p).delete()));
+  await Promise.all([`members/${boss.uid}`, `members/${editor.uid}`, 'members/r-new', 'posts/r-published', 'posts/r-draft', 'posts/r-admins', 'tournaments/rules-test', 'tournaments/rules-liga'].map((p) => adb.doc(p).delete()));
   await deleteApp(admin);
 
   console.log(failures ? `\n${failures} comprobaciones fallidas.` : '\nTodas las reglas se comportan como se espera.');

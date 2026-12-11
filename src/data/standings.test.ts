@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { computeStandings } from './standings';
+import { computeStandings, tournamentStandings } from './standings';
 import { DEFAULT_FILTERS, filterMatches, filtersFromParams, filtersToParams } from './matchFilters';
 import { buildSeed } from './seed';
-import type { Match, Player } from './types';
+import type { Match, Player, Tournament } from './types';
 
 const players: Player[] = [
   { id: 'a', name: 'Ana', nickname: 'A', color: '#000', favoritePokemon: 'Pikachu' },
@@ -11,7 +11,7 @@ const players: Player[] = [
 ];
 
 const match = (id: string, a: string, b: string, sa: number, sb: number, day: number): Match => ({
-  id, tournamentId: 't', stage: 'grupo', round: `Jornada ${day}`, playedAt: new Date(Date.UTC(2026, 0, day)),
+  id, tournamentId: 't', stage: 'grupo', round: `Jornada ${day}`, matchday: day, playedAt: new Date(Date.UTC(2026, 0, day)),
   playerAId: a, playerBId: b, scoreA: sa, scoreB: sb, winnerId: sa > sb ? a : b, format: 'Individual',
   teamA: ['Pikachu'], teamB: ['Eevee'], notes: '', createdBy: 'test',
 });
@@ -79,5 +79,54 @@ describe('seed', () => {
       expect(m.playerAId).not.toBe(m.playerBId);
     }
     expect(tournaments.filter((t) => t.status === 'finished').every((t) => t.winnerId)).toBe(true);
+  });
+});
+
+describe('Copa Fundadores (datos reales)', () => {
+  it('reproduce la tabla tras la jornada 3 a partir del resumen', async () => {
+    const { REAL_PLAYERS, COPA_FUNDADORES } = await import('./fundadores');
+    const rows = tournamentStandings(COPA_FUNDADORES, [], REAL_PLAYERS);
+    expect(rows.map((r) => [r.playerId, r.matchdays, r.points, r.gamesAgainst, r.diff])).toEqual([
+      ['p-andres', 3, 27, 9, 18],
+      ['p-prego', 3, 20, 16, 4],
+      ['p-frodo', 3, 18, 18, 0],
+      ['p-isma', 3, 16, 20, -4],
+      ['p-mile', 3, 9, 27, -18],
+    ]);
+    expect(rows.every((r) => r.previousRank === null)).toBe(true);
+  });
+
+  it('suma una jornada nueva encima del resumen y calcula el movimiento', async () => {
+    const { REAL_PLAYERS, COPA_FUNDADORES } = await import('./fundadores');
+    const ids = REAL_PLAYERS.map((p) => p.id);
+    // Jornada 4 inventada solo para el test: Mile gana 3-0 todos sus combates, el resto 2-1 alternos.
+    const j4: Match[] = [];
+    let n = 0;
+    for (let i = 0; i < ids.length; i++) {
+      for (let k = i + 1; k < ids.length; k++) {
+        const a = ids[i], b = ids[k];
+        const [sa, sb] = b === 'p-mile' ? [0, 3] : a === 'p-mile' ? [3, 0] : n % 2 ? [2, 1] : [1, 2];
+        j4.push({ ...match(`j4-${n++}`, a, b, sa, sb, 4), tournamentId: 'copa-fundadores' });
+      }
+    }
+    const rows = tournamentStandings(COPA_FUNDADORES, j4, REAL_PLAYERS);
+    const mile = rows.find((r) => r.playerId === 'p-mile')!;
+    expect(mile).toMatchObject({ matchdays: 4, points: 21, gamesAgainst: 27, previousRank: 5 });
+    expect(rows.every((r) => r.matchdays === 4)).toBe(true);
+    // 30 puntos por jornada en total: 90 del resumen + 30 nuevos.
+    expect(rows.reduce((s, r) => s + r.points, 0)).toBe(120);
+    // La tabla de antes de la jornada 4 sigue disponible.
+    expect(tournamentStandings(COPA_FUNDADORES, j4, REAL_PLAYERS, 3).map((r) => r.points)).toEqual([27, 20, 18, 16, 9]);
+  });
+
+  it('desempata por enfrentamiento directo cuando coinciden puntos y diferencia', () => {
+    const t = { id: 't', scoring: 'partidas', carryOver: null, playerIds: [] } as unknown as Tournament;
+    const ms = [match('1', 'a', 'b', 1, 2, 1), match('2', 'b', 'c', 1, 2, 1), match('3', 'c', 'a', 1, 2, 1)];
+    // Todos 3 a favor y 3 en contra; b ganó a a, c a b, a a c: sigue empatado y decide el nombre.
+    expect(tournamentStandings(t, ms, players).map((r) => r.playerId)).toEqual(['a', 'b', 'c']);
+    const ms2 = [match('1', 'a', 'b', 2, 1, 1), match('2', 'c', 'a', 2, 1, 1), match('3', 'b', 'c', 2, 1, 1)];
+    const extra = match('4', 'b', 'a', 2, 1, 2); // b recupera el directo contra a
+    const rows = tournamentStandings(t, [...ms2, extra], players);
+    expect(rows.map((r) => r.playerId)).toEqual(['b', 'a', 'c']);
   });
 });

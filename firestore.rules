@@ -5,6 +5,7 @@ rules_version = '2';
 // - Solo los miembros (doc en /members/{uid}) pueden publicar novedades y registrar combates.
 // - Los admins (members/{uid}.role == "admin") gestionan miembros, jugadores y torneos,
 //   y pueden editar o borrar cualquier novedad o combate.
+// - Quien registra un combate puede corregirlo o borrarlo.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -57,17 +58,29 @@ service cloud.firestore {
         && d.winnerId == (d.scoreA > d.scoreB ? d.playerAId : d.playerBId)
         && d.teamA is list && d.teamA.size() <= 6
         && d.teamB is list && d.teamB.size() <= 6
-        && (!('notes' in d) || isStr(d.notes, 0, 2000));
+        && (!('notes' in d) || isStr(d.notes, 0, 2000))
+        && (!('matchday' in d) || d.matchday == null || (d.matchday is int && d.matchday >= 1 && d.matchday <= 500))
+        && (!('replayUrl' in d) || d.replayUrl == null || (isStr(d.replayUrl, 0, 300) && d.replayUrl.matches('https://.*')));
+    }
+
+    // El combate tiene que ser de un torneo que existe. En los torneos que puntúan por
+    // partidas se juegan siempre todas (3-0, 2-1, 1-2 o 0-3 con tres partidas).
+    function fitsTournament(d) {
+      let path = /databases/$(database)/documents/tournaments/$(d.tournamentId);
+      let t = get(path).data;
+      return exists(path)
+        && (t.get('scoring', 'victorias') != 'partidas' || d.scoreA + d.scoreB == t.get('gamesPerMatch', 3));
     }
 
     match /matches/{matchId} {
       allow read: if true;
-      allow create: if isMember() && validMatch(request.resource.data)
+      allow create: if isMember() && validMatch(request.resource.data) && fitsTournament(request.resource.data)
                     && request.resource.data.createdBy == request.auth.uid;
-      allow update: if isMember() && validMatch(request.resource.data)
+      allow update: if isMember() && validMatch(request.resource.data) && fitsTournament(request.resource.data)
                     && request.resource.data.createdBy == resource.data.createdBy
                     && (resource.data.createdBy == request.auth.uid || isAdmin());
-      allow delete: if isAdmin();
+      // Quien lo registró puede borrarlo (para corregir errores); un admin, cualquiera.
+      allow delete: if isMember() && (resource.data.createdBy == request.auth.uid || isAdmin());
     }
 
     // ---------- Novedades / crónicas ----------
