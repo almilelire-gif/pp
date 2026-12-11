@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Avatar } from '../../components/ui/Avatar';
@@ -6,9 +6,11 @@ import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States';
 import { LEAGUE } from '../../config/league';
 import { useLeague } from '../../data/LeagueProvider';
 import { computeHistory, lastMatchday, tournamentStandings, type StandingRow } from '../../data/standings';
-import type { Tournament } from '../../data/types';
+import type { Match, Tournament } from '../../data/types';
 import { useParamsUpdater } from '../../lib/useParamsUpdater';
+import { useToast } from '../../components/ui/Toast';
 import { EvolutionChart } from './EvolutionChart';
+import { matchdaySummary, shareOrDownload, standingsImage } from './share';
 import { HeadToHead } from './HeadToHead';
 import { HistoryTable, LeagueTable, LegendNote } from './LeagueTable';
 
@@ -122,6 +124,7 @@ function TournamentStandings({ t, onMatchday }: { t: Tournament; onMatchday: (d:
       </div>
 
       <Leader row={leader} gap={leaderGap} name={playersById.get(leader.playerId)?.name ?? '?'} t={t} />
+      <ShareBar t={t} day={day} rows={rows} dayMatches={own.filter((m) => m.stage === 'grupo' && m.matchday === day)} />
 
       <div className="panel table-panel">
         <LeagueTable rows={rows} scoring={t.scoring} caption={`Clasificación de la ${t.name}${day ? ` tras la jornada ${day}` : ''}`} />
@@ -170,5 +173,47 @@ function Leader({ row, gap, name, t }: { row: StandingRow; gap: number; name: st
         {gap > 0 && `, ${gap} más que el segundo`}.
       </span>
     </p>
+  );
+}
+
+/** Para llevar la tabla al grupo: imagen lista para compartir y resumen en texto. */
+function ShareBar({ t, day, rows, dayMatches }: { t: Tournament; day: number | null; rows: StandingRow[]; dayMatches: Match[] }) {
+  const { playersById } = useLeague();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+
+  const shareImage = async () => {
+    setBusy(true);
+    try {
+      const blob = await standingsImage(t, day, rows, playersById);
+      const slug = `${t.id}${day ? `-jornada-${day}` : ''}.png`;
+      const how = await shareOrDownload(blob, slug, `${t.name}${day ? `, jornada ${day}` : ''}`);
+      if (how === 'downloaded') toast('Imagen descargada');
+    } catch (e) {
+      toast(`No se ha podido crear la imagen: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copy = async () => {
+    const text = matchdaySummary(t, day, rows, dayMatches, playersById);
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Resumen copiado: pégalo en el grupo');
+    } catch {
+      toast('No se ha podido copiar. Prueba desde otro navegador.');
+    }
+  };
+
+  return (
+    <div className="share-bar">
+      <button type="button" className="btn btn--primary btn--s" onClick={shareImage} disabled={busy}>
+        {busy ? 'Preparando…' : 'Compartir la tabla como imagen'}
+      </button>
+      <button type="button" className="btn btn--ghost btn--s" onClick={copy}>
+        Copiar resumen para el grupo
+      </button>
+    </div>
   );
 }
