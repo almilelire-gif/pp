@@ -22,7 +22,7 @@ test('corregir un resultado valida el marcador de una liga por partidas', async 
   await signInDemo(page);
   await page.goto('/combates');
   await page.locator('.match-row').first().click();
-  await page.getByRole('button', { name: 'Corregir resultado' }).click();
+  await page.getByRole('button', { name: 'Editar combate' }).click();
 
   const scores = page.locator('dialog[open] .field__control--score');
   await scores.nth(0).fill('2');

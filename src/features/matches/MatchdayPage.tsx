@@ -9,7 +9,9 @@ import { nextMatchday, pairings, scoreOptions } from '../../data/jornada';
 import { useLeague } from '../../data/LeagueProvider';
 import { tournamentStandings } from '../../data/standings';
 import type { Match, MatchInput, Tournament } from '../../data/types';
+import { badLinks, parseReplayLinks } from '../../lib/replay';
 import { parseTeam } from '../../lib/showdown';
+import { ReplayField } from './ReplayField';
 
 const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const pairKey = (a: string, b: string) => `${a}|${b}`;
@@ -154,7 +156,7 @@ function MatchdayForm({
       teamA: parseTeam(r.teamA),
       teamB: parseTeam(r.teamB),
       notes: r.notes.trim(),
-      replayUrl: r.replayUrl.trim() || null,
+      replayUrls: parseReplayLinks(r.replayUrl),
     };
   });
 
@@ -167,7 +169,7 @@ function MatchdayForm({
     return after.map((r) => ({ ...r, gained: r.points - (prev.get(r.playerId)?.points ?? 0), was: prev.get(r.playerId)?.rank ?? null }));
   }, [JSON.stringify(inputs), matches, allPlayers, t, draft.matchday]);
 
-  const badReplay = inputs.find((m) => m.replayUrl && !/^https:\/\/\S+$/.test(m.replayUrl));
+  const badReplay = inputs.find((m) => badLinks(m.replayUrls ?? []).length > 0);
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -175,7 +177,7 @@ function MatchdayForm({
     if (!marked.length) return setError('Marca al menos un resultado.');
     if (!Number.isInteger(draft.matchday) || draft.matchday < 1) return setError('La jornada tiene que ser un número a partir de 1.');
     if (Number.isNaN(new Date(draft.playedAt).getTime())) return setError('Pon la fecha en la que se jugó.');
-    if (badReplay) return setError(`El enlace de la repetición de ${name(badReplay.playerAId)} contra ${name(badReplay.playerBId)} tiene que empezar por https://.`);
+    if (badReplay) return setError(`Los enlaces de las repeticiones de ${name(badReplay.playerAId)} contra ${name(badReplay.playerBId)} tienen que empezar por https://.`);
     if (marked.length < pending.length && !confirmPartial) return setConfirmPartial(true);
     setConfirmPartial(false);
     setSaving(true);
@@ -304,11 +306,20 @@ function MatchdayForm({
                       aria-controls={`more-${i}`}
                       onClick={() => setOpenRow(openRow === k ? null : k)}
                     >
-                      {r.teamA || r.teamB || r.replayUrl || r.notes ? 'Detalles añadidos' : 'Añadir equipos o repetición'}
+                      {r.teamA || r.teamB || r.replayUrl || r.notes ? 'Detalles añadidos' : 'Añadir repeticiones, equipos o notas'}
                     </button>
                   )}
                   {openRow === k && !saved && (
                     <div className="mday__details" id={`more-${i}`}>
+                      <ReplayField
+                        value={r.replayUrl}
+                        onChange={(v) => setRow(k, { replayUrl: v })}
+                        a={pa}
+                        b={pb}
+                        teamA={r.teamA}
+                        teamB={r.teamB}
+                        onTeams={(x, y) => setRow(k, { teamA: x, teamB: y })}
+                      />
                       <label className="field">
                         <span className="field__label">Equipo de {pa?.name}</span>
                         <textarea className="field__control" rows={3} value={r.teamA} onChange={(e) => setRow(k, { teamA: e.target.value })} placeholder="Pega el export de Showdown o escribe: Garchomp, Rotom" />
@@ -318,10 +329,6 @@ function MatchdayForm({
                         <span className="field__label">Equipo de {pb?.name}</span>
                         <textarea className="field__control" rows={3} value={r.teamB} onChange={(e) => setRow(k, { teamB: e.target.value })} placeholder="Pega el export de Showdown o escribe: Gengar, Pikachu" />
                         {r.teamB && <span className="field__hint">{parseTeam(r.teamB).join(', ') || 'No se reconoce ningún Pokémon'}</span>}
-                      </label>
-                      <label className="field">
-                        <span className="field__label">Repetición</span>
-                        <input type="url" className="field__control" value={r.replayUrl} onChange={(e) => setRow(k, { replayUrl: e.target.value })} placeholder="https://replay.pokemonshowdown.com/…" />
                       </label>
                       <label className="field">
                         <span className="field__label">Notas</span>

@@ -4,6 +4,7 @@ import { Avatar } from '../../components/ui/Avatar';
 import { useLeague } from '../../data/LeagueProvider';
 import { categoryLabel, type Match } from '../../data/types';
 import { formatDate, formatTime } from '../../lib/format';
+import { ReplayInsights } from './ReplayInsights';
 
 /** Ficha completa de un combate: marcador, equipos, notas, historial entre ambos y crónicas que lo citan. */
 export function MatchDetail({ match: m, onEdit, onDelete }: { match: Match; onEdit?: () => void; onDelete?: () => void }) {
@@ -45,16 +46,13 @@ export function MatchDetail({ match: m, onEdit, onDelete }: { match: Match; onEd
         Gana <strong>{playersById.get(m.winnerId)?.name}</strong> en formato {m.format.toLowerCase()}.
       </p>
       {m.notes && <blockquote className="match-detail__notes">{m.notes}</blockquote>}
-      {m.replayUrl && (
-        <p>
-          <a className="link" href={m.replayUrl} target="_blank" rel="noopener noreferrer">Ver la repetición</a>
-        </p>
-      )}
 
       <div className="detail__teams">
         <TeamList label={a?.name ?? '?'} team={m.teamA} />
         <TeamList label={b?.name ?? '?'} team={m.teamB} />
       </div>
+
+      <ReplayInsights match={m} a={a} b={b} />
 
       <div className="h2h">
         <p className="h2h__title">Historial entre {a?.name} y {b?.name}</p>
@@ -85,7 +83,7 @@ export function MatchDetail({ match: m, onEdit, onDelete }: { match: Match; onEd
       )}
       {canEdit && (onEdit || onDelete) && (
         <div className="match-detail__actions">
-          {onEdit && <button type="button" className="btn btn--ghost btn--s" onClick={onEdit}>Corregir resultado</button>}
+          {onEdit && <button type="button" className="btn btn--ghost btn--s" onClick={onEdit}>Editar combate</button>}
           {onDelete && <button type="button" className="btn btn--danger btn--s" onClick={onDelete}>Borrar combate</button>}
         </div>
       )}

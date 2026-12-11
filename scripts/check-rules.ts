@@ -193,6 +193,15 @@ async function main() {
   await expect('enlace de repetición que no es https', false, () =>
     addDoc(collection(editor.db, 'matches'), match(editor.uid, { replayUrl: 'javascript:alert(1)' })),
   );
+  await expect('tres repeticiones, una por partida', true, () =>
+    addDoc(collection(editor.db, 'matches'), match(editor.uid, { replayUrls: ['https://replay.pokemonshowdown.com/gen9ou-1', 'https://replay.pokemonshowdown.com/gen9ou-2', 'https://replay.pokemonshowdown.com/gen9ou-3'] })),
+  );
+  await expect('una de las repeticiones no es https', false, () =>
+    addDoc(collection(editor.db, 'matches'), match(editor.uid, { replayUrls: ['https://replay.pokemonshowdown.com/gen9ou-1', 'javascript:alert(1)'] })),
+  );
+  await expect('más de 5 repeticiones', false, () =>
+    addDoc(collection(editor.db, 'matches'), match(editor.uid, { replayUrls: Array.from({ length: 6 }, (_, i) => `https://replay.pokemonshowdown.com/gen9ou-${i}`) })),
+  );
   await expect('editor guarda una jornada entera de golpe (10 combates)', true, async () => {
     const batch = writeBatch(editor.db);
     const ids = ['p-a', 'p-b', 'p-c', 'p-d', 'p-e'];

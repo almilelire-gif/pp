@@ -91,8 +91,8 @@ export interface Match {
   teamA: string[];
   teamB: string[];
   notes: string;
-  /** Enlace a la repetición (p. ej. de Showdown), si alguien la guardó. */
-  replayUrl?: string | null;
+  /** Enlaces a las repeticiones (p. ej. de Showdown), una por partida, si alguien las guardó. */
+  replayUrls?: string[];
   createdBy: string;
 }
 
@@ -168,4 +168,10 @@ export function matchdayFromRound(stage: Match['stage'], round: string): number 
   if (stage !== 'grupo') return null;
   const m = /(\d+)/.exec(round ?? '');
   return m ? Number(m[1]) : null;
+}
+
+/** Las repeticiones de un combate. Los combates antiguos guardaban un solo enlace en `replayUrl`. */
+export function replaysOf(m: Pick<Match, 'replayUrls'> & { replayUrl?: string | null }): string[] {
+  if (m.replayUrls?.length) return m.replayUrls;
+  return m.replayUrl ? [m.replayUrl] : [];
 }

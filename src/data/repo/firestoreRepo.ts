@@ -31,7 +31,7 @@ import {
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { firebaseConfig, useEmulators } from '../../lib/firebase';
-import { matchdayFromRound, type AccessRequest, type Match, type MatchInput, type Member, type Player, type Post, type PostInput, type SessionUser, type Tournament } from '../types';
+import { matchdayFromRound, replaysOf, type AccessRequest, type Match, type MatchInput, type Member, type Player, type Post, type PostInput, type SessionUser, type Tournament } from '../types';
 import type { AuthGateway, Backend, LeagueRepository, OnError } from './types';
 
 /*
@@ -80,7 +80,10 @@ const toMatch = (s: QueryDocumentSnapshot<DocumentData>): Match => {
     teamA: (d.teamA as string[]) ?? [],
     teamB: (d.teamB as string[]) ?? [],
     notes: (d.notes as string) ?? '',
-    replayUrl: (d.replayUrl as string) || null,
+    replayUrls: replaysOf({
+      replayUrls: Array.isArray(d.replayUrls) ? (d.replayUrls as unknown[]).filter((x): x is string => typeof x === 'string') : undefined,
+      replayUrl: (d.replayUrl as string) || null,
+    }),
     matchday: typeof d.matchday === 'number' ? d.matchday : matchdayFromRound(d.stage as Match['stage'], d.round as string),
   };
 };
@@ -144,7 +147,9 @@ export function createFirestoreBackend(): Backend {
     teamA: input.teamA,
     teamB: input.teamB,
     notes: input.notes,
-    replayUrl: input.replayUrl || null,
+    // `replayUrl` se sigue guardando con el primer enlace, por si alguien tiene abierta una versión antigua de la web.
+    replayUrls: input.replayUrls ?? [],
+    replayUrl: input.replayUrls?.[0] ?? null,
   });
 
   const toRequest = (s: QueryDocumentSnapshot<DocumentData>): AccessRequest => {

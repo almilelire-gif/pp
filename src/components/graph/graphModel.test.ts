@@ -11,7 +11,7 @@ function jornada(day: number, count = Infinity): Match[] {
   return pairings(t.playerIds).slice(0, count).map(([a, b], i) => ({
     id: `j${day}-${i}`, tournamentId: t.id, stage: 'grupo', round: `Jornada ${day}`, matchday: day,
     playerAId: a, playerBId: b, scoreA: 2, scoreB: 1, winnerId: a, format: 'Individual',
-    teamA: [], teamB: [], notes: '', playedAt: new Date(2026, 11, day), createdBy: 'test', replayUrl: null,
+    teamA: [], teamB: [], notes: '', playedAt: new Date(2026, 11, day), createdBy: 'test', replayUrls: [],
   }) as Match);
 }
 

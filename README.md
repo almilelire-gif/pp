@@ -337,6 +337,15 @@ Para enseñarlos sin esperar a la suerte, añade `?variocolor` o `?ho-oh` a la d
 
 Los dibujos están en `src/components/pixel/wild/` (un archivo por paisaje; Ho-Oh en `legend.ts` y los colores variocolor en `shiny.ts`). Quién vive dónde y qué hace está en `wild/place.ts`, y las animaciones, al final de `styles/pixel.css`. Una escena los lleva si se le pasa `wild` a `PixelScene`.
 
+### Repeticiones de Showdown
+
+Al apuntar un combate (en la jornada, dentro de «Añadir repeticiones, equipos o notas», o al editarlo) se pueden pegar los enlaces de las repeticiones de Pokémon Showdown, uno por partida y hasta 5.
+- **Leer las repeticiones** las descarga y rellena los equipos solos. Adivina qué nombre de Showdown es cada entrenador por el parecido de nombre o por los equipos ya apuntados; si se equivoca, «Es al revés» lo cambia. Lo aprendido se recuerda en ese navegador.
+- **En la ficha del combate** sale el resumen de cada partida: quién ganó, en cuántos turnos, el Pokémon más valioso (el que más debilitó), el primero en caer, los golpes críticos y quién debilitó a quién turno a turno.
+- **Copiar para analizar con IA** copia las partidas (sin el chat) con unas instrucciones. Se pega en Claude o ChatGPT y devuelve un análisis de errores, consejos para cada uno y una crónica para publicar en Novedades.
+
+Las repeticiones se leen desde el navegador, directamente de Showdown; si una partida es privada o el enlace está mal, se avisa y el enlace se guarda igual. La lectura está en `src/lib/replay.ts`.
+
 ### Récords
 
 La página **Récords** (`/records`) se calcula sola con los combates apuntados uno a uno:

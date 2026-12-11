@@ -81,7 +81,17 @@ service cloud.firestore {
         && d.teamB is list && d.teamB.size() <= 6
         && (!('notes' in d) || isStr(d.notes, 0, 2000))
         && (!('matchday' in d) || d.matchday == null || (d.matchday is int && d.matchday >= 1 && d.matchday <= 500))
-        && (!('replayUrl' in d) || d.replayUrl == null || (isStr(d.replayUrl, 0, 300) && d.replayUrl.matches('https://.*')));
+        && (!('replayUrl' in d) || d.replayUrl == null || isLink(d.replayUrl))
+        && (!('replayUrls' in d) || (d.replayUrls is list && d.replayUrls.size() <= 5
+            && (d.replayUrls.size() < 1 || isLink(d.replayUrls[0]))
+            && (d.replayUrls.size() < 2 || isLink(d.replayUrls[1]))
+            && (d.replayUrls.size() < 3 || isLink(d.replayUrls[2]))
+            && (d.replayUrls.size() < 4 || isLink(d.replayUrls[3]))
+            && (d.replayUrls.size() < 5 || isLink(d.replayUrls[4]))));
+    }
+
+    function isLink(v) {
+      return isStr(v, 0, 300) && v.matches('https://[^ ]*');
     }
 
     // El combate tiene que ser de un torneo que existe. En los torneos que puntúan por

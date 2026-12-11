@@ -3413,3 +3413,125 @@
   color: var(--ink-3);
   font-size: var(--fs-s);
 }
+
+/* ================= Repeticiones de Showdown ================= */
+.replay-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.replay-field__result {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--r-m);
+  background: var(--sunken);
+  font-size: var(--fs-s);
+}
+
+.replay-field__result p {
+  margin: 0;
+}
+
+.replay-field__games {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.replays {
+  display: grid;
+  gap: 10px;
+}
+
+.replays__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.replay-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+
+.replay-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.replay-card__title {
+  font-weight: 650;
+}
+
+.replay-card__line {
+  margin: 0;
+}
+
+.replay-card__facts {
+  display: grid;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: var(--fs-s);
+}
+
+@media (min-width: 560px) {
+  .replay-card__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.replay-card__facts dt {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+
+.replay-card__facts dd {
+  margin: 0;
+}
+
+.replay-card__more {
+  font-size: var(--fs-s);
+}
+
+.replay-card__more summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.replay-card__more ol {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.replay-card__turn {
+  display: inline-block;
+  min-width: 5.5em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.replays__ai {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.replays__ai p {
+  margin: 0;
+}

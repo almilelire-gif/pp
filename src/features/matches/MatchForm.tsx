@@ -2,8 +2,10 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useToast } from '../../components/ui/Toast';
 import { useLeague } from '../../data/LeagueProvider';
 import { scoreProblem } from '../../data/jornada';
-import { KNOCKOUT_ROUNDS, matchdayFromRound, type Match, type MatchInput } from '../../data/types';
+import { KNOCKOUT_ROUNDS, matchdayFromRound, replaysOf, type Match, type MatchInput } from '../../data/types';
+import { badLinks, parseReplayLinks } from '../../lib/replay';
 import { parseTeam } from '../../lib/showdown';
+import { ReplayField } from './ReplayField';
 
 const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
@@ -27,7 +29,7 @@ export function MatchForm({ onDone, formId, initial }: { onDone: (id: string) =>
   const [scoreB, setScoreB] = useState(String(initial?.scoreB ?? 1));
   const [teamA, setTeamA] = useState(initial?.teamA.join(', ') ?? '');
   const [teamB, setTeamB] = useState(initial?.teamB.join(', ') ?? '');
-  const [replayUrl, setReplayUrl] = useState(initial?.replayUrl ?? '');
+  const [replays, setReplays] = useState(initial ? replaysOf(initial).join('\n') : '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -49,7 +51,7 @@ export function MatchForm({ onDone, formId, initial }: { onDone: (id: string) =>
     if (playerAId === playerBId) return setError('Un entrenador no puede combatir contra sí mismo.');
     const problem = scoreProblem(t, sa, sb);
     if (problem) return setError(problem);
-    if (replayUrl.trim() && !/^https:\/\/\S+$/.test(replayUrl.trim())) return setError('El enlace de la repetición tiene que empezar por https://.');
+    if (badLinks(parseReplayLinks(replays)).length) return setError('Los enlaces de las repeticiones tienen que empezar por https://.');
     if (!repo || !user) return setError('Necesitas entrar como miembro para registrar combates.');
 
     const stage = (KNOCKOUT_ROUNDS as readonly string[]).includes(round.trim()) ? 'eliminatoria' : 'grupo';
@@ -67,7 +69,7 @@ export function MatchForm({ onDone, formId, initial }: { onDone: (id: string) =>
       teamA: parseTeam(teamA),
       teamB: parseTeam(teamB),
       notes: notes.trim(),
-      replayUrl: replayUrl.trim() || null,
+      replayUrls: parseReplayLinks(replays),
     };
     setSaving(true);
     try {
@@ -130,10 +132,18 @@ export function MatchForm({ onDone, formId, initial }: { onDone: (id: string) =>
         ))}
       </div>
 
-      <label className="field">
-        <span className="field__label">Repetición</span>
-        <input type="url" className="field__control" value={replayUrl} onChange={(e) => setReplayUrl(e.target.value)} placeholder="https://replay.pokemonshowdown.com/…" />
-      </label>
+      <ReplayField
+        value={replays}
+        onChange={setReplays}
+        a={players.find((p) => p.id === playerAId)}
+        b={players.find((p) => p.id === playerBId)}
+        teamA={teamA}
+        teamB={teamB}
+        onTeams={(x, y) => {
+          setTeamA(x);
+          setTeamB(y);
+        }}
+      />
       <label className="field">
         <span className="field__label">Notas</span>
         <textarea className="field__control" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Qué decidió el combate" />
