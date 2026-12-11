@@ -4,6 +4,8 @@ import { LeagueGraph } from '../../components/graph/LeagueGraph';
 import { PixelScene } from '../../components/pixel/PixelScene';
 import { TerrainEdge } from '../../components/pixel/TerrainEdge';
 import { Avatar } from '../../components/ui/Avatar';
+import { Medal } from '../../components/ui/Medal';
+import { hasMedal, medalFor } from '../../components/pixel/medals';
 import { FormDots } from '../../components/ui/Score';
 import { EmptyState, Loading } from '../../components/ui/States';
 import { useLeague } from '../../data/LeagueProvider';
@@ -34,6 +36,8 @@ export default function TournamentPage() {
   const day = lastMatchday(tMatches.filter((m) => m.stage === 'grupo')) ?? t.carryOver?.matchdays ?? null;
   const started = tMatches.length > 0 || carried.matches > 0;
   const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+  const medal = medalFor(t);
+  const awarded = hasMedal(t) && winner;
   const related = posts.filter((p) => p.tournamentId === t.id && p.status === 'published');
 
   return (
@@ -82,6 +86,22 @@ export default function TournamentPage() {
             )}
           </div>
         </div>
+
+        <aside className={`medal-card panel${awarded ? '' : ' medal-card--open'}`} aria-labelledby="medal-title">
+          <Medal tournament={t} size="l" />
+          <div className="medal-card__text">
+            <h2 id="medal-title" className="medal-card__name">{medal.name}</h2>
+            {awarded ? (
+              <p className="medal-card__owner">
+                <Avatar player={winner} size="s" />
+                <span>En manos de <Link to={`/entrenadores/${winner.id}`}>{winner.name}</Link>, campeón de esta edición.</span>
+              </p>
+            ) : (
+              <p className="medal-card__owner">Aún no tiene dueño: se la llevará quien gane el torneo.</p>
+            )}
+            <p className="medal-card__meaning muted">{medal.meaning}</p>
+          </div>
+        </aside>
 
         {started ? (
           <LeagueGraph tournament={t} />

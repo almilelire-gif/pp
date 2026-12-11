@@ -1,9 +1,11 @@
 import { Link } from 'react-router';
 import { Avatar } from '../../components/ui/Avatar';
+import { Medal } from '../../components/ui/Medal';
+import { hasMedal, medalFor } from '../../components/pixel/medals';
 import { FormDots } from '../../components/ui/Score';
 import { useLeague } from '../../data/LeagueProvider';
 import type { HistoryRow, StandingRow } from '../../data/standings';
-import type { Scoring } from '../../data/types';
+import type { Scoring, Tournament } from '../../data/types';
 import { formatPercent } from '../../lib/format';
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
@@ -23,7 +25,9 @@ export function Movement({ row }: { row: StandingRow }) {
  * La tabla de un torneo con las columnas de siempre de la pandilla: JR, PTS, PC y DIF.
  * Cabe en un móvil sin scroll horizontal: en pantallas estrechas solo se esconde la forma.
  */
-export function LeagueTable({ rows, scoring, caption }: { rows: StandingRow[]; scoring: Scoring; caption: string }) {
+export function LeagueTable({ rows, scoring, caption, tournament }: { rows: StandingRow[]; scoring: Scoring; caption: string; tournament?: Tournament }) {
+  // Con el torneo terminado, quien lo ha ganado luce la medalla junto a su nombre.
+  const champion = tournament && hasMedal(tournament) ? tournament.winnerId : null;
   const { playersById } = useLeague();
   const showForm = rows.some((r) => r.form.length > 0);
   return (
@@ -54,6 +58,7 @@ export function LeagueTable({ rows, scoring, caption }: { rows: StandingRow[]; s
                 <Link to={`/entrenadores/${r.playerId}`} className="player-cell">
                   <Avatar player={p} size="s" />
                   <span className="cell-main">{p?.name ?? '?'}</span>
+                  {champion === r.playerId && <Medal tournament={tournament!} size="s" label={medalFor(tournament!).name} />}
                 </Link>
               </th>
               <td className="lt-num">{r.matchdays}</td>

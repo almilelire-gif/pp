@@ -305,6 +305,10 @@ En **Entrenadores**, cada ficha tiene su escena de Game Boy, sus números, su ba
 
 En su ficha, y solo ahí, cada entrenador del grupo tiene una animación propia y un bocadillo con su lema. Las animaciones y las frases de serie están en `src/components/pixel/profileFx.ts`; los fotogramas extra, en `TRAINER_FRAMES` de `sprites.ts`. Si alguien escribe un lema en «Editar mi ficha», sale ese en lugar de la frase de serie. Con «reducir movimiento» activado, el sprite se queda quieto.
 
+### Medallas de torneo
+
+Cada torneo tiene una medalla en pixel art a color, en `src/components/pixel/medals.ts`. La de la Copa Fundadores es una flor de cinco pétalos dorados, uno por fundador, con la hierba alta en el centro. Mientras el torneo está en juego, su página enseña la medalla sin dueño. Cuando un admin lo marca como **terminado** y elige campeón, la medalla pasa a esa persona: aparece en la esquina de sus avatares, en su pantalla de la ficha, junto a su nombre en la clasificación y en el Palmarés. Para dar a un torneo nuevo su propio diseño, añádelo a `MEDALS` con el id del torneo; si no, recibe la misma flor con los colores de su paisaje.
+
 ### Añadir sprites a la Game Boy
 
 Los sprites están en `src/components/pixel/sprites.ts`. Son rejillas de texto con cinco caracteres:

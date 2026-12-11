@@ -992,3 +992,46 @@ textarea.field__control {
     opacity: 0.25;
   }
 }
+
+/* ================= Medallas de torneo ================= */
+.medal {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.25));
+}
+
+.medal svg {
+  display: block;
+  max-width: none;
+}
+
+/* Sin dueño todavía: la silueta en gris, para que se vea qué se juega sin dársela a nadie. */
+.medal--locked {
+  filter: grayscale(1) opacity(0.45);
+}
+
+.avatar-wrap {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+
+.avatar-wrap__medal {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  line-height: 0;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.3));
+  pointer-events: none;
+}
+
+.avatar-wrap--xl .avatar-wrap__medal {
+  top: -8px;
+  right: -12px;
+}
+
+.avatar-wrap__medal svg {
+  display: block;
+  max-width: none;
+}

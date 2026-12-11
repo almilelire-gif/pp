@@ -1,7 +1,9 @@
 import { Link } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Avatar } from '../../components/ui/Avatar';
+import { Medal } from '../../components/ui/Medal';
 import { EmptyState } from '../../components/ui/States';
+import { hasMedal, medalFor } from '../../components/pixel/medals';
 import { useLeague } from '../../data/LeagueProvider';
 import { Reveal, stagger } from '../../motion/Reveal';
 import { EditionCard } from './EditionCard';
@@ -45,6 +47,7 @@ export default function TournamentsPage() {
                     <span className="palmares__name">{t.name}</span>
                     <span className="palmares__winner">
                       <Avatar player={p} size="s" /> {p?.name}
+                      {hasMedal(t) && <Medal tournament={t} size="s" label={medalFor(t).name} />}
                     </span>
                   </li>
                 );

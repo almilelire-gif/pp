@@ -23,7 +23,7 @@ interface LeagueState {
   error: Error | null;
 }
 
-const LeagueContext = createContext<LeagueState | null>(null);
+export const LeagueContext = createContext<LeagueState | null>(null);
 
 export function LeagueProvider({ children }: { children: ReactNode }) {
   const [backend, setBackend] = useState<Backend | null>(null);

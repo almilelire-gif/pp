@@ -4,6 +4,8 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { GbStage } from '../../components/pixel/GbStage';
 import { PROFILE_FX, lineLang, profileLine } from '../../components/pixel/profileFx';
 import { Avatar } from '../../components/ui/Avatar';
+import { Medal } from '../../components/ui/Medal';
+import { medalFor, medalsOf } from '../../components/pixel/medals';
 import { Score } from '../../components/ui/Score';
 import { EmptyState, Loading } from '../../components/ui/States';
 import { useLeague } from '../../data/LeagueProvider';
@@ -37,6 +39,7 @@ export default function PlayerPage() {
   const name = (pid: string) => playersById.get(pid)?.name ?? '?';
   // Cada uno puede retocar su propia ficha; un admin, cualquiera.
   const say = profileLine(p);
+  const medals = medalsOf(p.id, tournaments);
   const canEdit = Boolean(user?.member && (user.member.playerId === p.id || user.member.role === 'admin'));
 
   return (
@@ -55,6 +58,11 @@ export default function PlayerPage() {
                   <span className="sr-only">{p.name} dice: </span>
                   <span dir="auto" lang={lineLang(say)}>{say}</span>
                 </p>
+              )}
+              {medals[0] && (
+                <span className="lcd__medal">
+                  <Medal tournament={medals[0]} size="m" label={`${p.name} lleva la ${medalFor(medals[0]).name}`} />
+                </span>
               )}
               <GbStage player={p} scale={2} animate={false} fx={PROFILE_FX[p.id]?.fx} />
             </div>
@@ -92,10 +100,21 @@ export default function PlayerPage() {
           </dl>
         </div>
 
-        {profile.titles.length > 0 && (
-          <p className="profile__titles">
-            Campeón de {new Intl.ListFormat('es', { type: 'conjunction' }).format(profile.titles.map((t) => `la ${t.name}`))}.
-          </p>
+        {medals.length > 0 && (
+          <section className="medals" aria-labelledby="medals-title">
+            <h2 id="medals-title" className="profile__h">Medallas</h2>
+            <ul className="medals__list">
+              {medals.map((t) => (
+                <li key={t.id} className="medals__item">
+                  <Medal tournament={t} size="m" />
+                  <span className="medals__text">
+                    <span className="medals__name">{medalFor(t).name}</span>
+                    <Link to={`/torneos/${t.id}`} className="medals__from">Campeón de la {t.name}</Link>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         <div className="profile__grid">

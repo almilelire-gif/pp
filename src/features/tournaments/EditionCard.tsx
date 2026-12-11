@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { PixelScene } from '../../components/pixel/PixelScene';
 import { useLeague } from '../../data/LeagueProvider';
 import type { Tournament } from '../../data/types';
+import { hasMedal } from '../../components/pixel/medals';
+import { Medal } from '../../components/ui/Medal';
 
 const SEEDS: Record<string, number> = { meadow: 31, snow: 52, volcano: 73, coast: 94 };
 
@@ -23,7 +25,7 @@ export function EditionCard({ tournament: t }: { tournament: Tournament }) {
         {t.status === 'live' ? (
           <span className="live-dot">En juego</span>
         ) : winner ? (
-          <span>Campeón: <strong>{winner.name}</strong></span>
+          <span className="edition__champ">{hasMedal(t) && <Medal tournament={t} size="xs" />}<span>Campeón: <strong>{winner.name}</strong></span></span>
         ) : (
           'Próximamente'
         )}

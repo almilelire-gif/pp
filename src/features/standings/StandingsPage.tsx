@@ -127,7 +127,7 @@ function TournamentStandings({ t, onMatchday }: { t: Tournament; onMatchday: (d:
       <ShareBar t={t} day={day} rows={rows} dayMatches={own.filter((m) => m.stage === 'grupo' && m.matchday === day)} />
 
       <div className="panel table-panel">
-        <LeagueTable rows={rows} scoring={t.scoring} caption={`Clasificación de la ${t.name}${day ? ` tras la jornada ${day}` : ''}`} />
+        <LeagueTable rows={rows} scoring={t.scoring} tournament={t} caption={`Clasificación de la ${t.name}${day ? ` tras la jornada ${day}` : ''}`} />
         <LegendNote scoring={t.scoring} carryLabel={t.carryOver?.label} />
       </div>
 
