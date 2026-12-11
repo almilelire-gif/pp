@@ -2415,31 +2415,101 @@
   from { scale: 0.6; opacity: 0; }
 }
 
-/* Animaciones propias de cada ficha. --px es el tamaño de un píxel del sprite. */
-.fx > * {
+/*
+ * Animaciones propias de cada ficha. --px es el tamaño de un píxel del sprite.
+ * Los fotogramas extra se pintan encima del sprite y se turnan con él; todo va a
+ * saltos (steps) para que se mueva como en la consola.
+ */
+.fx__body {
   position: relative;
-}
-
-.fx > [class^='fx__'] {
-  position: absolute;
-  z-index: 1;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.fx [class^='fx__'] svg {
   display: block;
 }
 
-/* Andres: respira despacio y bosteza zetas. */
-.fx--yawn .lcd__trainer {
-  animation: breathe 2.6s steps(1) infinite;
+.fx__frame,
+.fx__bit {
+  position: absolute;
+  pointer-events: none;
+}
+
+.fx__frame {
+  top: 0;
+  left: 0;
+  display: block;
+  opacity: 0;
+}
+
+.fx__bit {
+  z-index: 1;
+  line-height: 1;
+  opacity: 0;
+}
+
+/* Los efectos salen fuera del sprite: que no los encoja el ancho del entrenador. */
+.fx__bit {
+  width: max-content;
+}
+
+.fx__bit svg {
+  display: block;
+  max-width: none;
+}
+
+/* Andres necesita sitio encima para el susto y la llamarada. */
+.fx--dragon .fx__body {
+  margin-top: calc(var(--px) * 9);
+}
+
+.fx .lcd__trainer,
+.fx .fx__frame,
+.fx .fx__bit {
+  animation-duration: var(--fx-t, 6s);
+  animation-timing-function: steps(1);
+  animation-iteration-count: infinite;
+}
+
+/* Andres: dormita en modo Slaking hasta que se despierta de golpe entre llamas de Hydreigon. */
+.fx--dragon .lcd__trainer { animation-name: dragon-sleep; }
+.fx--dragon .fx__frame--andresAwake { animation-name: dragon-awake; }
+.fx--dragon .fx__zzz { animation-name: dragon-zzz; }
+.fx--dragon .fx__bang { animation-name: dragon-bang; }
+.fx--dragon .fx__flame { animation-name: dragon-flame; }
+.fx--dragon .fx__flame--2 { animation-delay: 0.08s; }
+.fx--dragon .fx__flame--3 { animation-delay: 0.16s; }
+
+@keyframes dragon-sleep {
+  0%, 44%, 75%, 100% { opacity: 1; translate: 0 0; }
+  22% { translate: 0 calc(var(--px) * -1); }
+  45%, 74% { opacity: 0; }
+}
+
+@keyframes dragon-awake {
+  0%, 44%, 75%, 100% { opacity: 0; translate: 0 0; }
+  45% { opacity: 1; translate: 0 calc(var(--px) * -3); }
+  48% { translate: 0 0; }
+  52%, 60%, 68% { translate: calc(var(--px) * -1) 0; }
+  56%, 64%, 72% { translate: calc(var(--px) * 1) 0; }
+}
+
+@keyframes dragon-zzz {
+  0%, 44% { opacity: 1; }
+  45%, 100% { opacity: 0; }
+}
+
+@keyframes dragon-bang {
+  0%, 44%, 60%, 100% { opacity: 0; }
+  45% { opacity: 1; }
+}
+
+@keyframes dragon-flame {
+  0%, 49%, 75%, 100% { opacity: 0; scale: 1; }
+  50%, 58%, 66% { opacity: 1; scale: 1; }
+  54%, 62%, 70% { opacity: 1; scale: 1.35; }
 }
 
 .fx__zzz {
-  top: calc(var(--px) * -2);
+  top: calc(var(--px) * -3);
   left: calc(var(--px) * 17);
-  font-size: 12px;
+  font-size: 13px;
   color: #4f6a3a;
 }
 
@@ -2448,138 +2518,173 @@
   font-style: normal;
   opacity: 0;
   animation: zzz 3s steps(6) infinite;
-  animation-delay: calc(var(--z, 0) * 1s);
+  animation-delay: calc(var(--z, 0) * 0.9s);
 }
 
 .fx__zzz i:nth-child(2) { --z: 1; }
-.fx__zzz i:nth-child(3) { --z: 2; font-size: 15px; }
+.fx__zzz i:nth-child(3) { --z: 2; font-size: 16px; }
 
-/* Prego: saltitos de la risa. */
-.fx--laugh .lcd__trainer {
-  animation: hop 2.4s steps(1) infinite;
+.fx__bang {
+  top: calc(var(--px) * -9);
+  left: calc(var(--px) * 13);
 }
 
-@keyframes hop {
-  0%, 40%, 100% { translate: 0 0; }
-  8%, 24% { translate: 0 calc(var(--px) * -2); }
-  16%, 32% { translate: 0 0; }
+.fx__flame { transform-origin: 50% 100%; }
+.fx__flame--1 { top: calc(var(--px) * 12); left: calc(var(--px) * -5); }
+.fx__flame--2 { top: calc(var(--px) * -8); left: calc(var(--px) * 4); }
+.fx__flame--3 { top: calc(var(--px) * 12); left: calc(var(--px) * 20); }
+
+/* Prego: bailecito de victoria, pasitos a un lado y a otro con notas. */
+.fx--dance { --fx-t: 2.4s; }
+.fx--dance .lcd__trainer { animation-name: dance; }
+.fx--dance .fx__note { animation-name: note; animation-timing-function: steps(6); }
+.fx--dance .fx__note--2 { animation-delay: 1.2s; }
+
+@keyframes dance {
+  0%, 100% { translate: 0 0; scale: 1 1; }
+  12.5% { translate: calc(var(--px) * -2) calc(var(--px) * -2); scale: 1 1; }
+  25% { translate: calc(var(--px) * -2) 0; scale: -1 1; }
+  37.5% { translate: 0 calc(var(--px) * -2); scale: -1 1; }
+  50% { translate: calc(var(--px) * 2) 0; scale: -1 1; }
+  62.5% { translate: calc(var(--px) * 2) calc(var(--px) * -2); scale: 1 1; }
+  75% { translate: 0 0; scale: 1 1; }
+  87.5% { translate: 0 calc(var(--px) * -1); scale: 1 1; }
 }
 
-.fx__ja {
-  top: 0;
-  left: calc(var(--px) * 17);
-  display: grid;
-  gap: 2px;
-  font-size: 12px;
+@keyframes note {
+  0% { opacity: 1; translate: 0 0; }
+  50% { opacity: 1; translate: calc(var(--px) * 2) calc(var(--px) * -6); }
+  100% { opacity: 0; translate: 0 calc(var(--px) * -12); }
 }
 
-.fx__ja i {
-  font-style: normal;
-  opacity: 0;
-  animation: ja 2.4s steps(1) infinite;
+.fx__note--1 { top: calc(var(--px) * 4); left: calc(var(--px) * -5); }
+.fx__note--2 { top: calc(var(--px) * 4); left: calc(var(--px) * 21); }
+
+/* Frodo: guiña con un destello, se gira la gorra de un manotazo y la vuelve a dejar atrás. */
+.fx--cap { --fx-t: 5s; }
+.fx--cap .lcd__trainer { animation-name: cap-base; }
+.fx--cap .fx__frame--frodoCapSide { animation-name: cap-side; }
+.fx--cap .fx__frame--frodoCapFront { animation-name: cap-front; }
+.fx--cap .fx__sparkle { animation-name: cap-sparkle; }
+
+@keyframes cap-base {
+  0%, 47%, 81%, 100% { opacity: 1; }
+  48%, 80% { opacity: 0; }
 }
 
-.fx__ja i:nth-child(2) {
-  margin-left: 10px;
-  animation-delay: 0.2s;
+@keyframes cap-side {
+  0%, 47%, 53%, 75%, 81%, 100% { opacity: 0; }
+  48%, 76% { opacity: 1; }
 }
 
-@keyframes ja {
-  4%, 40% { opacity: 1; }
-  44% { opacity: 0; }
+@keyframes cap-front {
+  0%, 52%, 76%, 100% { opacity: 0; translate: 0 0; }
+  53% { opacity: 1; translate: 0 calc(var(--px) * -1); }
+  56% { translate: 0 0; }
 }
 
-/* Frodo: destello junto al ojo del guiño. */
-.fx--wink .lcd__trainer {
-  animation: sway 3s steps(1) infinite;
+@keyframes cap-sparkle {
+  0%, 9%, 30%, 100% { opacity: 0; scale: 1; }
+  10%, 22% { opacity: 1; scale: 0.6; }
+  16% { opacity: 1; scale: 1.2; }
 }
 
-@keyframes sway {
-  0%, 100% { translate: 0 0; }
-  50% { translate: calc(var(--px) * 1) 0; }
+.fx__sparkle { top: calc(var(--px) * 8); left: calc(var(--px) * 15); }
+
+/* Isma: carga eléctrica, con el pelo de punta, chispas y fogonazos como Pikachu. */
+.fx--zap { --fx-t: 4s; }
+.fx--zap .lcd__trainer { animation-name: zap-base; }
+.fx--zap .fx__frame--ismaZap { animation-name: zap-frame; }
+.fx--zap .fx__bolt { animation-name: zap-bolt; }
+.fx--zap .fx__bolt--2 { animation-delay: 0.1s; }
+.fx--zap .fx__bolt--3 { animation-delay: 0.2s; }
+
+/* Fogonazo: los tonos oscuros y claros se cambian a ratos, como al recibir un Impactrueno. */
+.fx--zap .fx__frame--ismaZap .gb-k,
+.fx--zap .fx__frame--ismaZap .gb-w {
+  animation: inherit;
+  animation-name: zap-flash-k;
 }
 
-.fx__sparkle {
-  top: calc(var(--px) * 8);
-  left: calc(var(--px) * 16);
-  opacity: 0;
-  animation: sparkle 3s steps(1) infinite;
+.fx--zap .fx__frame--ismaZap .gb-w { animation-name: zap-flash-w; }
+
+@keyframes zap-base {
+  0%, 44%, 76%, 100% { opacity: 1; }
+  45%, 75% { opacity: 0; }
 }
 
-@keyframes sparkle {
-  10% { opacity: 1; scale: 0.6; }
-  16% { opacity: 1; scale: 1; }
-  28% { opacity: 1; scale: 0.6; }
-  34% { opacity: 0; }
+@keyframes zap-frame {
+  0%, 44%, 76%, 100% { opacity: 0; translate: 0 0; }
+  45%, 55%, 65% { opacity: 1; translate: calc(var(--px) * -1) 0; }
+  50%, 60%, 70% { opacity: 1; translate: calc(var(--px) * 1) 0; }
 }
 
-/* Isma: chispas a los lados, como Pikachu. */
-.fx--spark .lcd__trainer {
-  animation: jolt 1.6s steps(1) infinite;
+@keyframes zap-flash-k {
+  0%, 51%, 57%, 63%, 100% { fill: #23331b; }
+  48%, 54%, 60% { fill: #e3ecbd; }
 }
 
-@keyframes jolt {
-  0%, 30%, 100% { translate: 0 0; }
-  10% { translate: calc(var(--px) * -0.5) 0; }
-  20% { translate: calc(var(--px) * 0.5) 0; }
+@keyframes zap-flash-w {
+  0%, 51%, 57%, 63%, 100% { fill: #e3ecbd; }
+  48%, 54%, 60% { fill: #23331b; }
 }
 
-.fx__bolt {
-  top: calc(var(--px) * 9);
-  opacity: 0;
-  animation: bolt 1.6s steps(1) infinite;
+@keyframes zap-bolt {
+  0%, 44%, 76%, 100% { opacity: 0; }
+  45%, 53%, 61%, 69% { opacity: 1; }
+  49%, 57%, 65%, 73% { opacity: 0; }
 }
 
-.fx__bolt--l {
-  left: calc(var(--px) * -4);
+.fx__bolt--1 { top: calc(var(--px) * 3); left: calc(var(--px) * -5); }
+.fx__bolt--2 { top: calc(var(--px) * -6); left: calc(var(--px) * 13); }
+.fx__bolt--3 { top: calc(var(--px) * 14); left: calc(var(--px) * 21); }
+
+/* Mile: se pone la capucha de golpe y entrecierra los ojos. */
+.fx--hood .lcd__trainer { animation-name: hood-base; }
+.fx--hood .fx__frame--mileHoodDown { animation-name: hood-down; }
+.fx--hood .fx__frame--mileSquint { animation-name: hood-squint; }
+.fx--hood .fx__feather { animation-name: hood-feather; animation-timing-function: steps(14); }
+
+@keyframes hood-base {
+  0%, 29% { opacity: 0; translate: 0 0; }
+  30% { opacity: 1; translate: 0 calc(var(--px) * -2); }
+  32%, 37% { opacity: 1; translate: 0 0; }
+  38%, 74% { opacity: 0; }
+  75%, 100% { opacity: 1; }
 }
 
-.fx__bolt--r {
-  left: calc(var(--px) * 19);
-  animation-delay: 0.8s;
+@keyframes hood-down {
+  0%, 29% { opacity: 1; }
+  30%, 100% { opacity: 0; }
 }
 
-@keyframes bolt {
-  0% { opacity: 1; }
-  25% { opacity: 0; }
+@keyframes hood-squint {
+  0%, 37%, 75%, 100% { opacity: 0; }
+  38%, 74% { opacity: 1; }
 }
 
-/* Mile: una pluma de Skarmory cae balanceándose hasta el suelo. */
-.fx__feather {
-  top: calc(var(--px) * -6);
-  left: calc(var(--px) * 19);
-  opacity: 0;
-  animation: feather 4s steps(16) infinite;
+@keyframes hood-feather {
+  0%, 37% { opacity: 0; translate: 0 0; }
+  40% { opacity: 1; translate: 0 0; }
+  55% { translate: calc(var(--px) * 3) calc(var(--px) * 12); }
+  70% { opacity: 1; translate: 0 calc(var(--px) * 24); }
+  80%, 100% { opacity: 0; translate: calc(var(--px) * 2) calc(var(--px) * 30); }
 }
 
-@keyframes feather {
-  0% { opacity: 0; translate: 0 0; }
-  8% { opacity: 1; }
-  25% { translate: calc(var(--px) * 3) calc(var(--px) * 12); }
-  50% { translate: calc(var(--px) * 0) calc(var(--px) * 24); }
-  75% { translate: calc(var(--px) * 3) calc(var(--px) * 36); opacity: 1; }
-  90%, 100% { translate: calc(var(--px) * 2) calc(var(--px) * 42); opacity: 0; }
-}
+.fx__feather { top: calc(var(--px) * -4); left: calc(var(--px) * 21); }
 
 @media (prefers-reduced-motion: reduce) {
   .lcd__say,
   .fx .lcd__trainer,
-  .fx > [class^='fx__'],
-  .fx__zzz i,
-  .fx__ja i {
+  .fx .fx__frame,
+  .fx .fx__frame rect,
+  .fx .fx__bit,
+  .fx__zzz i {
     animation: none !important;
   }
 
-  /* Sin movimiento, cada efecto se queda quieto en su sitio. */
-  .fx__sparkle,
-  .fx__bolt,
-  .fx__ja i,
-  .fx__zzz i:nth-child(3) {
-    opacity: 1;
-  }
-
-  .fx__feather {
-    opacity: 1;
-    translate: calc(var(--px) * 2) calc(var(--px) * 20);
-  }
+  /* Sin movimiento se queda el sprite de siempre, quieto. */
+  .fx .lcd__trainer { opacity: 1; translate: none; scale: none; }
+  .fx .fx__frame,
+  .fx .fx__bit { opacity: 0; }
 }

@@ -303,6 +303,8 @@ Para un combate suelto, o para corregir o borrar uno, usa **Combates** y abre el
 
 En **Entrenadores**, cada ficha tiene su escena de Game Boy, sus números, su balance contra cada rival, sus últimos combates y los Pokémon que más saca. Cada uno puede editar su apodo, su Pokémon favorito y su lema.
 
+En su ficha, y solo ahí, cada entrenador del grupo tiene una animación propia y un bocadillo con su lema. Las animaciones y las frases de serie están en `src/components/pixel/profileFx.ts`; los fotogramas extra, en `TRAINER_FRAMES` de `sprites.ts`. Si alguien escribe un lema en «Editar mi ficha», sale ese en lugar de la frase de serie. Con «reducir movimiento» activado, el sprite se queda quieto.
+
 ### Añadir sprites a la Game Boy
 
 Los sprites están en `src/components/pixel/sprites.ts`. Son rejillas de texto con cinco caracteres:

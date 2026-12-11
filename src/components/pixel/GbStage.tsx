@@ -1,7 +1,7 @@
 import type { Player } from '../../data/types';
 import { PixelSprite } from './PixelSprite';
 import type { ProfileFx } from './profileFx';
-import { FX_SPRITES, POKE_BALL, pokemonSprite, trainerSprite } from './sprites';
+import { FX_SPRITES, POKE_BALL, TRAINER_FRAMES, pokemonSprite, trainerSprite } from './sprites';
 
 /**
  * Entrenador y Pokémon favorito, cada uno con su nombre debajo, como en la presentación
@@ -21,8 +21,14 @@ export function GbStage({ player, scale = 1, animate = true, fx }: { player: Pla
       style={{ ['--gb-scale' as string]: scale, ['--px' as string]: `${px}px` }}
     >
       <div className={`lcd__actor lcd__actor--trainer${fx ? ` fx fx--${fx}` : ''}`}>
-        {fx && <TrainerFx fx={fx} px={px} />}
-        <PixelSprite sprite={trainer} scale={px} className="lcd__trainer" />
+        {fx ? (
+          <span className="fx__body">
+            <PixelSprite sprite={trainer} scale={px} className="lcd__trainer" />
+            <TrainerFx fx={fx} px={px} />
+          </span>
+        ) : (
+          <PixelSprite sprite={trainer} scale={px} className="lcd__trainer" />
+        )}
         <span className="lcd__name" aria-hidden="true">{player.name}</span>
       </div>
       <div className={`lcd__actor lcd__actor--mon${mon?.idle === 'sleep' ? ' is-sleepy' : ''}`}>
@@ -37,21 +43,55 @@ export function GbStage({ player, scale = 1, animate = true, fx }: { player: Pla
 }
 
 function TrainerFx({ fx, px }: { fx: ProfileFx; px: number }) {
+  const frame = (name: keyof typeof TRAINER_FRAMES) => (
+    <PixelSprite sprite={TRAINER_FRAMES[name]} scale={px} className={`fx__frame fx__frame--${name}`} />
+  );
+  const bit = (name: keyof typeof FX_SPRITES, cls: string) => (
+    <span className={`fx__bit ${cls}`}><PixelSprite sprite={FX_SPRITES[name]} scale={px} /></span>
+  );
   switch (fx) {
-    case 'yawn':
-      return <span className="fx__zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>;
-    case 'laugh':
-      return <span className="fx__ja" aria-hidden="true"><i>JA</i><i>JA</i></span>;
-    case 'wink':
-      return <span className="fx__sparkle" aria-hidden="true"><PixelSprite sprite={FX_SPRITES.sparkle} scale={px} /></span>;
-    case 'spark':
+    case 'dragon':
       return (
-        <>
-          <span className="fx__bolt fx__bolt--l" aria-hidden="true"><PixelSprite sprite={FX_SPRITES.bolt} scale={px} /></span>
-          <span className="fx__bolt fx__bolt--r" aria-hidden="true"><PixelSprite sprite={FX_SPRITES.bolt} scale={px} /></span>
-        </>
+        <span aria-hidden="true">
+          {frame('andresAwake')}
+          <span className="fx__bit fx__zzz"><i>z</i><i>z</i><i>Z</i></span>
+          {bit('bang', 'fx__bang')}
+          {bit('flame', 'fx__flame fx__flame--1')}
+          {bit('flame', 'fx__flame fx__flame--2')}
+          {bit('flame', 'fx__flame fx__flame--3')}
+        </span>
       );
-    case 'feather':
-      return <span className="fx__feather" aria-hidden="true"><PixelSprite sprite={FX_SPRITES.feather} scale={px} /></span>;
+    case 'dance':
+      return (
+        <span aria-hidden="true">
+          {bit('note', 'fx__note fx__note--1')}
+          {bit('note', 'fx__note fx__note--2')}
+        </span>
+      );
+    case 'cap':
+      return (
+        <span aria-hidden="true">
+          {frame('frodoCapSide')}
+          {frame('frodoCapFront')}
+          {bit('sparkle', 'fx__sparkle')}
+        </span>
+      );
+    case 'zap':
+      return (
+        <span aria-hidden="true">
+          {frame('ismaZap')}
+          {bit('bolt', 'fx__bolt fx__bolt--1')}
+          {bit('bolt', 'fx__bolt fx__bolt--2')}
+          {bit('bolt', 'fx__bolt fx__bolt--3')}
+        </span>
+      );
+    case 'hood':
+      return (
+        <span aria-hidden="true">
+          {frame('mileHoodDown')}
+          {frame('mileSquint')}
+          {bit('feather', 'fx__feather')}
+        </span>
+      );
   }
 }

@@ -10,7 +10,7 @@ import type { Player, Tournament } from './types';
  */
 
 export const REAL_PLAYERS: Player[] = [
-  { id: 'p-andres', name: 'Andres', nickname: 'Andres', color: '#c2673a', favoritePokemon: 'Slaking' },
+  { id: 'p-andres', name: 'Andres', nickname: 'Andres', color: '#c2673a', favoritePokemon: 'Hydreigon' },
   { id: 'p-prego', name: 'Prego', nickname: 'Prego', color: '#3f7fb0', favoritePokemon: 'Slaking' },
   { id: 'p-frodo', name: 'Frodo', nickname: 'Frodo', color: '#5a8f3c', favoritePokemon: 'Forretress' },
   { id: 'p-isma', name: 'Isma', nickname: 'Isma', color: '#8a5bb0', favoritePokemon: 'Pikachu' },

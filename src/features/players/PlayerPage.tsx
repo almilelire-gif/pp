@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { GbStage } from '../../components/pixel/GbStage';
-import { PROFILE_FX, profileLine } from '../../components/pixel/profileFx';
+import { PROFILE_FX, lineLang, profileLine } from '../../components/pixel/profileFx';
 import { Avatar } from '../../components/ui/Avatar';
 import { Score } from '../../components/ui/Score';
 import { EmptyState, Loading } from '../../components/ui/States';
@@ -53,10 +53,10 @@ export default function PlayerPage() {
               {say && (
                 <p className="lcd__say">
                   <span className="sr-only">{p.name} dice: </span>
-                  {say}
+                  <span dir="auto" lang={lineLang(say)}>{say}</span>
                 </p>
               )}
-              <GbStage player={p} scale={1.5} animate={false} fx={PROFILE_FX[p.id]?.fx} />
+              <GbStage player={p} scale={2} animate={false} fx={PROFILE_FX[p.id]?.fx} />
             </div>
           </div>
 
