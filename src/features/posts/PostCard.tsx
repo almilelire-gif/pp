@@ -4,7 +4,7 @@ import { categoryLabel, type Post } from '../../data/types';
 import { formatDate, readingMinutes } from '../../lib/format';
 import { Avatar } from '../../components/ui/Avatar';
 import { PixelSprite, headCrop } from '../../components/pixel/PixelSprite';
-import { TRAINER_SPRITES, pokemonSprite } from '../../components/pixel/sprites';
+import { pokemonSprite, postSprite } from '../../components/pixel/sprites';
 import { NEWSPAPER_NAME, splitKicker } from './Newspaper';
 
 export function PostCard({ post, featured = false }: { post: Post; featured?: boolean }) {
@@ -51,7 +51,7 @@ function PaperClipping({ post, date }: { post: Post; date: Date }) {
       .sort((a, b) => +(a.publishedAt ?? a.createdAt) - +(b.publishedAt ?? b.createdAt))
       .findIndex((p) => p.id === post.id) + 1 || 1;
   const photo = /!\[[^\]]*\]\((sprite|pokemon):([\w-]+)\)/.exec(post.body);
-  const sprite = photo ? (photo[1] === 'sprite' ? TRAINER_SPRITES[photo[2]] : pokemonSprite(photo[2])) : null;
+  const sprite = photo ? (photo[1] === 'sprite' ? postSprite(photo[2]) : pokemonSprite(photo[2])) : null;
 
   return (
     <article className="clip" data-status={post.status}>

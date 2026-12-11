@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { PixelSprite } from '../components/pixel/PixelSprite';
-import { POSE_SPRITES, TRAINER_SPRITES, pokemonSprite } from '../components/pixel/sprites';
+import { pokemonSprite, postSprite } from '../components/pixel/sprites';
 
 /**
  * Markdown mínimo y seguro para las novedades: ## títulos, listas con "-", citas con ">",
@@ -20,7 +20,7 @@ export function renderMarkdown(src: string): ReactNode[] {
     const photo = /^!\[([^\]]*)\]\((sprite|pokemon):([\w-]+)\)$/.exec(block);
     if (photo) {
       const [, caption, kind, id] = photo;
-      const sprite = kind === 'sprite' ? (TRAINER_SPRITES[id] ?? POSE_SPRITES[id]) : pokemonSprite(id);
+      const sprite = kind === 'sprite' ? postSprite(id) : pokemonSprite(id);
       if (!sprite) return <p key={i}>{inline(caption)}</p>;
       return (
         <figure key={i} className="md-photo">

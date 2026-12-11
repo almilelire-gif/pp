@@ -815,5 +815,8 @@ export const POKEMON_SPRITES: Record<string, Sprite> = {
 
 export const trainerSprite = (playerId: string) => TRAINER_SPRITES[playerId] ?? GENERIC_TRAINER;
 
+/** El sprite de `![Pie](sprite:id)` en una novedad: un entrenador o una de sus poses. */
+export const postSprite = (id: string): Sprite | null => TRAINER_SPRITES[id] ?? POSE_SPRITES[id] ?? null;
+
 /** `null` si no hay sprite para ese Pokémon: la consola enseña una Poké Ball. */
 export const pokemonSprite = (name: string) => POKEMON_SPRITES[name.trim().toLowerCase()] ?? null;

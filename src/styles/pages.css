@@ -2784,8 +2784,8 @@
   break-inside: avoid-column;
 }
 
-/* Letra capital en el primer párrafo. */
-.paper__body > p:first-child::first-letter {
+/* Letra capital en el primer párrafo, aunque vaya antes una foto. */
+.paper__body > p:first-of-type::first-letter {
   float: left;
   margin: 0.06em 0.08em 0 0;
   font-size: 3.6em;
