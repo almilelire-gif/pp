@@ -1,13 +1,61 @@
 # Liga Hierba Alta
 
-La web de los torneos Pokémon de la pandilla: crónicas y anuncios que publica cualquiera del grupo, el historial completo de combates, la clasificación y el cuadro de cada edición. Todo con paisajes pixel art que se generan solos y una consola portátil en la portada que muestra la liga en directo.
+La web de los torneos Pokémon de la pandilla. Tiene:
 
-Funciona en dos modos:
+- la clasificación de la liga, jornada a jornada;
+- el historial completo de combates;
+- las crónicas y los anuncios que publica cualquiera del grupo;
+- la ficha de cada entrenador.
 
-- **Modo demo.** Sin configurar nada. Usa datos de ejemplo y guarda lo que publiques en tu navegador (`localStorage`). Sirve para probarlo todo en un minuto.
-- **Modo Firebase.** Con las variables de tu proyecto. Firestore guarda los datos, Authentication gestiona el acceso con Google y Hosting sirve la web.
+Todo va con paisajes pixel art que se generan solos y una Game Boy en la portada. En la consola aparecen el líder de la liga y su Pokémon, como en los juegos.
 
-La web decide el modo sola al arrancar. En modo demo no descarga ni un byte del SDK de Firebase.
+El torneo en marcha es la **Copa Fundadores**, una liga de todos contra todos:
+
+- Cada jornada, todos combaten contra todos.
+- Cada combate son 3 partidas, y cada partida ganada vale 1 punto.
+- Si hay empate a puntos, decide la diferencia de partidas y, después, el enfrentamiento directo.
+
+Las jornadas 1 a 3 se cargaron como un resumen de la tabla. Desde la 4 se apunta cada combate.
+
+La web funciona en dos modos:
+
+- **Modo demo.** Sin configurar nada. Usa datos de ejemplo y guarda lo que hagas en tu navegador (`localStorage`). Sirve para probarlo todo en un minuto.
+- **Modo Firebase.** Con las variables de tu proyecto:
+  - Firestore guarda los datos.
+  - Authentication gestiona el acceso con Google.
+  - Hosting sirve la web.
+
+La web elige el modo sola al arrancar. En modo demo no descarga ni un byte del SDK de Firebase.
+
+---
+
+## Puesta en marcha del proyecto real (resumen)
+
+Si el proyecto de Firebase ya está creado y enlazado (`.env.local` y `.firebaserc` en tu PC), lo que queda es esto:
+
+```bash
+git pull
+npm install
+
+# 1. Subir la web, las reglas y los índices
+npm run deploy
+
+# 2. Entra en la web con Google. En "Apuntar jornada" verás tu UID: cópialo.
+
+# 3. Cargar los cinco entrenadores y la Copa Fundadores, y hacerte admin
+GOOGLE_APPLICATION_CREDENTIALS=./service-account.json \
+ADMIN_UID=<tu-uid> ADMIN_NAME="Mile" ADMIN_PLAYER=p-mile \
+npm run seed:real
+
+# 4. Borra service-account.json (o sácalo del proyecto)
+```
+
+Para lo anterior necesitas dos cosas:
+
+- **Activar Google** en Authentication → Método de acceso.
+- **La clave de la cuenta de servicio** (`service-account.json`). Se descarga en Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada. Solo hace falta para el paso 3.
+
+A partir de ahí, el resto del grupo entra con Google y pide acceso desde la propia web. Tú lo apruebas en **Administración**.
 
 ---
 
@@ -17,24 +65,53 @@ Necesitas Node 20.12 o superior.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173, en modo demo
+npm run dev          # http://localhost:5173 (modo demo si no hay .env.local)
 ```
 
-En modo demo, entra desde **Entrar** eligiendo a cualquiera de los seis entrenadores de ejemplo: todos son administradores. Si quieres empezar de cero, en el pie de página tienes **Restablecer datos de ejemplo**.
-
-Otros comandos:
+En modo demo, entra desde **Entrar** eligiendo cualquiera de los entrenadores de ejemplo: todos son administradores. Para empezar de cero, usa **Restablecer datos de ejemplo**, en el pie de página.
 
 | Comando | Qué hace |
 | --- | --- |
 | `npm run build` | Comprueba tipos y genera `dist/` |
 | `npm run preview` | Sirve `dist/` para probar la versión de producción |
-| `npm test` | Tests unitarios (clasificación, filtros, semilla, sopa de letras) |
+| `npm test` | Pruebas unitarias: clasificación, jornadas, mapa del torneo, filtros, equipos de Showdown, sopa de letras |
+| `npm run test:e2e` | Pruebas de extremo a extremo con Playwright, en escritorio y móvil. Siempre en modo demo |
 | `npm run emulators` | Emuladores de Auth y Firestore (necesita Java 11 o superior) |
 | `npm run dev:emu` | La web contra los emuladores |
-| `npm run seed:emu` | Carga los datos de ejemplo en los emuladores |
-| `npm run test:rules` | Comprueba las reglas de seguridad contra los emuladores |
-| `npm run seed` | Carga los datos de ejemplo en tu proyecto real |
+| `npm run seed:emu` / `npm run seed:real:emu` | Carga en los emuladores los datos de ejemplo o los reales |
+| `npm run test:rules` | Comprueba las reglas de seguridad contra los emuladores en marcha |
+| `npm run test:rules:ci` | Igual, pero arranca y apaga los emuladores solo |
+| `npm run seed:real` | Carga los datos reales en tu proyecto (no pisa nada que ya exista salvo con `-- --force`) |
+| `npm run seed` | Carga los datos de ejemplo en tu proyecto |
 | `npm run deploy` | Compila y despliega Hosting, reglas e índices |
+
+La primera vez que lances `npm run test:e2e` en tu PC, instala el navegador con `npx playwright install chromium`.
+
+### Integración continua
+
+`.github/workflows/ci.yml` se ejecuta en cada push y en cada pull request, y lanza:
+
+- el build y los tipos;
+- las pruebas unitarias;
+- las reglas contra el emulador;
+- las pruebas de extremo a extremo.
+
+No usa secretos ni toca el proyecto real.
+
+---
+
+## Qué hay en la web
+
+| Ruta | Para qué |
+| --- | --- |
+| `/` | Portada: la Game Boy con el líder, el estado de la liga (mapa de jornadas, tabla y últimos combates), novedades e historia |
+| `/jornada` | **Apuntar la jornada entera** de una vez (miembros) |
+| `/combates` | Historial con búsqueda, filtros, orden y detalle. Desde aquí se corrige o se borra un combate |
+| `/clasificacion` | Tabla por torneo o histórica, con su evolución, el cara a cara y los botones de compartir |
+| `/entrenadores` y `/entrenadores/:id` | Ficha de cada uno: sprite, números, rivales, combates y Pokémon más usados |
+| `/torneos` y `/torneos/:id` | Ediciones con su formato, sus reglas y su campeón |
+| `/novedades` y `/publicar` | Crónicas y anuncios: crear, editar, archivar y borrar |
+| `/admin` | Solicitudes de acceso, miembros, torneos y entrenadores (solo admins) |
 
 ---
 
@@ -42,132 +119,106 @@ Otros comandos:
 
 ```
 src/
-  config/league.ts        nombre de la liga y puntos por victoria
+  config/league.ts        nombre de la liga
   data/
-    types.ts              modelo de dominio (Player, Tournament, Match, Post, Member)
+    types.ts              modelo de dominio (Player, Tournament, Match, Post, Member, AccessRequest)
+    fundadores.ts         los cinco entrenadores reales y la Copa Fundadores tras la jornada 3
+    standings.ts          clasificación calculada a partir de los combates (y del resumen arrastrado)
+    jornada.ts            emparejamientos de la jornada, marcadores válidos, jornada siguiente
+    profile.ts            números de la ficha de un entrenador
+    matchFilters.ts       búsqueda, filtros y orden (sincronizados con la URL)
+    seed.ts               datos de ejemplo deterministas del modo demo
     repo/types.ts         contrato LeagueRepository + AuthGateway
     repo/firestoreRepo.ts implementación con Firestore y Google Auth
     repo/demoRepo.ts      implementación en memoria + localStorage
-    repo/loadBackend.ts   elige el backend en tiempo de ejecución (import dinámico)
     LeagueProvider.tsx    suscripciones en tiempo real y estado compartido
-    standings.ts          clasificación calculada a partir de los combates
-    matchFilters.ts       búsqueda, filtros y orden (sincronizados con la URL)
-    seed.ts               datos de ejemplo deterministas
-  features/               páginas: home, posts, matches, standings, tournaments, auth
+  lib/showdown.ts         lee equipos pegados desde Pokémon Showdown
+  features/               páginas: home, matches, standings, players, tournaments, posts, admin, auth
   components/
-    pixel/                escenas pixel art procedurales (SVG) y bordes de terreno
-    graph/                diagrama de la liga: cuadro, formato y temporada
+    pixel/                paisajes procedurales, sprites Game Boy (sprites.ts, PixelSprite, GbStage)
+    graph/                mapa del torneo: jornadas o cuadro, formato y temporada
     ui/                   diálogos, pestañas, toasts, estados vacío/carga/error
   motion/                 revelado al hacer scroll, parallax, View Transitions
   styles/                 tokens, base y estilos por zona
 scripts/
-  seed.ts                 siembra Firestore con firebase-admin
+  seed.ts                 siembra Firestore con firebase-admin (datos reales, de ejemplo o solo el admin)
   check-rules.ts          prueba las reglas con el SDK web contra los emuladores
+e2e/                      pruebas de Playwright
 ```
 
 Decisiones importantes:
 
 - **Los componentes nunca hablan con Firestore.** Usan `useLeague()`. Firestore y el modo demo cumplen el mismo contrato (`LeagueRepository`), así que cambiar de backend no toca la interfaz.
-- **La clasificación no se guarda: se calcula.** Sale de `matches`, la única fuente de verdad: 3 puntos por victoria, desempate por diferencia de partidas y luego por victorias. Igual con el campeón: si se registra la final, el torneo queda resuelto sin editar nada más.
-- **Tiempo real.** Todo son suscripciones `onSnapshot`. Si alguien registra un combate, la tabla y la clasificación cambian en todas las pantallas abiertas. Hay caché persistente en IndexedDB, así que las visitas repetidas cargan al instante.
-- **Filtros en la URL.** `/combates?jugador=p-lucia&resultado=victorias&orden=margen` se puede compartir por el grupo.
+- **La clasificación no se guarda: se calcula** a partir de `matches`, más el resumen arrastrado del torneo si lo tiene. Cada torneo elige su sistema:
+  - `partidas`: 1 punto por partida ganada, como la Copa Fundadores.
+  - `victorias`: 3 puntos por combate ganado.
+
+  Si hay empate, manda la diferencia de partidas y luego el enfrentamiento directo. La tabla de cualquier jornada pasada sale igual: basta con quitar las jornadas posteriores.
+- **Tiempo real.** Todo son suscripciones `onSnapshot`. Si alguien apunta la jornada, la tabla, la Game Boy y las fichas cambian en todas las pantallas abiertas.
+- **Filtros en la URL.** `/combates?jugador=p-andres&resultado=victorias` o `/clasificacion?jornada=4` se pueden compartir por el grupo.
 
 ### Modelo de datos en Firestore
 
 | Colección | Documento | Campos principales |
 | --- | --- | --- |
 | `players/{playerId}` | Entrenador | `name`, `nickname`, `color`, `favoritePokemon`, `motto` |
-| `tournaments/{id}` | Edición | `name`, `edition`, `season`, `format`, `status` (`upcoming`/`live`/`finished`), `startDate`, `endDate`, `winnerId`, `nextMatchAt`, `nextMatchLabel`, `rules[]`, `biome` |
-| `matches/{id}` | Combate | `tournamentId`, `stage` (`grupo`/`eliminatoria`), `round`, `playedAt`, `playerAId`, `playerBId`, `scoreA`, `scoreB`, `winnerId`, `format`, `teamA[]`, `teamB[]`, `notes`, `createdBy` |
-| `posts/{id}` | Novedad | `title`, `excerpt`, `body` (markdown sencillo), `category` (`anuncio`/`cronica`/`normativa`/`resultado`), `status` (`published`/`draft`/`archived`), `pinned`, `tournamentId`, `matchId`, `authorUid`, `authorName`, `createdAt`, `updatedAt`, `publishedAt` |
+| `tournaments/{id}` | Edición | `name`, `edition`, `season`, `format`, `status` (`upcoming`/`live`/`finished`), `scoring` (`partidas`/`victorias`), `gamesPerMatch`, `knockout`, `playerIds[]`, `carryOver` (resumen de jornadas anteriores: `label`, `matchdays`, `rows[]`), `startDate`, `endDate`, `winnerId`, `nextMatchAt`, `nextMatchLabel`, `rules[]`, `biome` |
+| `matches/{id}` | Combate | `tournamentId`, `stage` (`grupo`/`eliminatoria`), `round`, `matchday`, `playedAt`, `playerAId`, `playerBId`, `scoreA`, `scoreB`, `winnerId`, `format`, `teamA[]`, `teamB[]`, `notes`, `replayUrl`, `createdBy` |
+| `posts/{id}` | Novedad | `title`, `excerpt`, `body` (markdown sencillo), `category`, `status` (`published`/`draft`/`archived`), `pinned`, `tournamentId`, `matchId`, `authorUid`, `authorName`, fechas |
 | `members/{uid}` | Quién puede escribir | `displayName`, `playerId`, `role` (`admin`/`editor`) |
+| `accessRequests/{uid}` | Solicitud de acceso | `displayName`, `playerId`, `message`, `createdAt` |
 
-Las fechas son `Timestamp`. `createdAt`, `updatedAt` y `publishedAt` las pone el servidor, y las reglas rechazan cualquier fecha inventada por el cliente.
-
-**Índice compuesto:** `posts` por `status` ASC + `publishedAt` DESC, para la lista pública. Está en `firestore.indexes.json` y se despliega con las reglas.
+Las fechas son `Timestamp`. Las de creación y actualización las pone el servidor, y las reglas rechazan cualquier fecha inventada por el cliente.
 
 ### Permisos (`firestore.rules`)
 
-- Cualquiera, sin cuenta, lee jugadores, torneos, combates y novedades **publicadas**.
-- Borradores y archivadas solo los ven los miembros.
-- Un miembro es quien tiene documento en `members/{uid}`. Los miembros publican novedades y registran combates. Cada uno edita y borra lo suyo; los admins, todo.
-- Solo los admins gestionan miembros, jugadores y torneos, y borran combates.
-- Las reglas validan los datos: longitudes, categorías, que el ganador cuadre con el marcador, que no haya empates, que nadie publique en nombre de otro.
+- Cualquiera, sin cuenta, lee entrenadores, torneos, combates y novedades **publicadas**.
+- Un miembro es quien tiene documento en `members/{uid}`. Los miembros pueden:
+  - apuntar jornadas y combates;
+  - corregir resultados;
+  - borrar los combates que apuntaron ellos;
+  - publicar novedades.
+- Cada miembro edita de su ficha solo el apodo, el Pokémon favorito y el lema.
+- Quien entra con Google sin ser miembro puede enviar **una** solicitud de acceso a su nombre. Solo los admins las ven.
+- Los admins gestionan miembros, solicitudes, entrenadores y torneos, y pueden borrar cualquier cosa.
+- Las reglas validan los datos:
+  - que el torneo exista y, si puntúa por partidas, que el marcador sume las partidas de un combate (3: 2-1, 3-0…);
+  - que el ganador cuadre con el marcador;
+  - que la repetición sea un enlace `https`;
+  - que nadie escriba en nombre de otro.
 
-`npm run test:rules` comprueba 29 casos de estos contra los emuladores.
+`npm run test:rules` lo comprueba caso a caso.
 
 ### Por qué no hay secretos en el repositorio
 
-Los valores `VITE_FIREBASE_*` identifican tu app web, pero no son secretos: acaban en el JavaScript que descarga cualquier visitante, y así es como funciona Firebase. Lo que protege los datos son las reglas de Firestore y la lista `members`. Aun así, `.env.local` está en `.gitignore` para que cada uno use su proyecto.
+Los valores `VITE_FIREBASE_*` identifican tu app web, pero no son secretos: acaban en el JavaScript que descarga cualquier visitante, y así funciona Firebase. Lo que protege los datos son las reglas y la lista `members`. Aun así, `.env.local` y `.firebaserc` están en `.gitignore`.
 
-Lo que **sí** es secreto es la clave de una cuenta de servicio (`service-account*.json`), que solo se usa para `npm run seed` contra el proyecto real. Está ignorada en git, y no debe compartirse ni subirse nunca.
+`.env.emulators` sí está en el repositorio, a propósito: solo apunta al proyecto local `demo-hierba-alta` de los emuladores.
+
+Lo que **sí** es secreto es la clave de la cuenta de servicio (`service-account*.json`). Solo sirve para los scripts de carga, está ignorada en git y no debe compartirse nunca. Bórrala cuando termines.
 
 ---
 
-## Configurar Firebase
+## Configurar Firebase desde cero
 
 ### 1. Crear el proyecto
 
 1. En [console.firebase.google.com](https://console.firebase.google.com), crea un proyecto.
-2. **Firestore Database** → Crear base de datos, en modo producción. Elige una región europea, por ejemplo `eur3`.
+2. **Firestore Database** → Crear base de datos en modo producción, en una región europea (por ejemplo `eur3`).
 3. **Authentication** → Método de acceso → activa **Google**.
-4. **Configuración del proyecto** → Tus apps → añade una **app web**. Copia el objeto de configuración.
+4. **Configuración del proyecto** → Tus apps → añade una **app web** y copia su configuración.
 
 ### 2. Variables de entorno
 
 ```bash
-cp .env.example .env.local
-```
-
-Rellena `.env.local` con los valores de la app web:
-
-```
-VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=tu-proyecto.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=tu-proyecto
-VITE_FIREBASE_STORAGE_BUCKET=tu-proyecto.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
-```
-
-Reinicia `npm run dev`. Si quieres forzar el modo demo aunque haya credenciales, usa `VITE_DATA_MODE=demo`.
-
-### 3. Enlazar la CLI y desplegar reglas e índices
-
-```bash
-cp .firebaserc.example .firebaserc       # y pon el id de tu proyecto
+cp .env.example .env.local     # y rellena los VITE_FIREBASE_* de la app web
+cp .firebaserc.example .firebaserc   # y pon el id de tu proyecto
 npx firebase-tools@14 login
-npx firebase-tools@14 deploy --only firestore
 ```
 
-El índice tarda un par de minutos en construirse. Mientras tanto, la lista pública de novedades puede dar un error que enlaza a la consola.
+Si quieres forzar el modo demo aunque haya credenciales, usa `VITE_DATA_MODE=demo`.
 
-### 4. Cargar datos y nombrar al primer admin
-
-La primera persona no puede darse de alta a sí misma, porque las reglas solo dejan a los admins tocar `members`. Hazlo una vez con la cuenta de servicio:
-
-1. Abre la web, pulsa **Entrar** e inicia sesión con Google. Como aún no eres miembro, en **Publicar** verás tu identificador (UID) con un botón para copiarlo.
-2. En la consola de Firebase, ve a Configuración del proyecto → Cuentas de servicio → **Generar nueva clave privada**. Guárdala como `service-account.json` en la raíz (está ignorada en git).
-3. Ejecuta:
-
-```bash
-GOOGLE_APPLICATION_CREDENTIALS=./service-account.json \
-ADMIN_UID=<tu-uid> ADMIN_NAME="Marta" ADMIN_PLAYER=p-marta \
-npm run seed
-```
-
-Esto carga los datos de ejemplo y te crea en `members` como admin. La web lo detecta al momento, sin recargar.
-
-- Si no quieres los datos de ejemplo, añade `-- --only-admin`.
-- Si ya hay combates en la base de datos, el script se detiene por seguridad. Con `-- --force` sobrescribe solo los documentos de ejemplo.
-
-Cuando termines, borra la clave privada o guárdala fuera del proyecto.
-
-Para dar acceso a los demás, cada amigo entra con Google y te pasa su UID. Tú creas `members/{uid}` desde la consola de Firestore con `displayName`, `role: "editor"` (o `"admin"`) y `playerId` (por ejemplo `"p-lucia"`, o `null`).
-
-Los jugadores de ejemplo están en `src/data/seed.ts`. Cambia nombres, colores y Pokémon favoritos antes de sembrar, o edítalos luego desde la consola.
-
-### 5. Desplegar la web
+### 3. Desplegar
 
 ```bash
 npm run deploy
@@ -175,25 +226,49 @@ npm run deploy
 
 Compila y despliega Hosting junto con las reglas y los índices. `firebase.json` ya incluye:
 
-- la reescritura SPA (`**` → `/index.html`), para que `/combates?jugador=...` funcione al recargar;
-- caché inmutable de un año para `/assets/**`, que lleva hash en el nombre;
-- `no-cache` en `index.html`, para que un despliegue se vea al momento;
-- cabeceras `nosniff` y `Referrer-Policy`.
+- la reescritura SPA, para que `/combates?jugador=...` funcione al recargar;
+- caché larga para `/assets/**`;
+- `no-cache` en `index.html`;
+- cabeceras de seguridad básicas.
 
-Añade tu dominio de Hosting (y el propio, si tienes) en Authentication → Configuración → **Dominios autorizados**. Los de `*.web.app` y `*.firebaseapp.com` ya vienen.
+El índice compuesto de `posts` tarda un par de minutos en construirse.
+
+Si usas un dominio propio, añádelo en Authentication → Configuración → **Dominios autorizados**.
+
+### 4. Datos y primer admin
+
+La primera persona no puede darse de alta sola, porque las reglas solo dejan a los admins tocar `members`. Por eso se hace una vez con la cuenta de servicio:
+
+1. Abre la web y entra con Google. Como aún no eres miembro, verás tu UID en cualquier página de miembros (por ejemplo **Apuntar jornada**), dentro de "Si la administración te pide tu identificador".
+2. Descarga la clave de la cuenta de servicio como `service-account.json` en la raíz del proyecto.
+3. Ejecuta `seed:real` con `ADMIN_UID`, como en el resumen de arriba.
+
+Opciones de `seed:real`:
+
+- Sin `ADMIN_UID`, solo carga los datos.
+- Si ya existen los documentos, no los pisa salvo con `-- --force`.
+- Con `npm run seed -- --only-admin` solo crea el admin, sin tocar los datos.
+
+### 5. Dar acceso al resto
+
+Cada amigo entra con Google y rellena **Pedir acceso**, eligiendo qué entrenador es. Tú lo ves en **Administración → Solicitudes**: eliges su entrenador y su permiso (editor o admin) y lo apruebas. Entra al momento, sin recargar.
+
+En **Administración** también puedes:
+
+- cambiar el permiso de alguien o quitarle el acceso (nunca puede quedarse la liga sin admins);
+- crear, editar y **cerrar** torneos: al cerrar se elige el campeón, que por defecto es el líder;
+- dar de alta o editar entrenadores.
 
 ### Trabajar con emuladores (sin tocar la nube)
 
 ```bash
 npm run emulators            # terminal 1: Auth :9099, Firestore :8080, panel en :4000
-npm run seed:emu             # terminal 2: datos de ejemplo
+npm run seed:real:emu        # terminal 2: los datos reales (o seed:emu para los de ejemplo)
 npm run dev:emu              # la web contra los emuladores
 npm run test:rules           # opcional: prueba las reglas
 ```
 
-`.env.emulators` usa el proyecto local `demo-hierba-alta`, que nunca llega a la nube. Los datos se guardan en `.emulator-data/` al parar los emuladores.
-
-Para publicar desde la web en los emuladores, entra con Google: el emulador muestra un selector de cuentas falso. Copia tu UID y date de alta:
+Para escribir desde la web en los emuladores, entra con Google (el emulador muestra un selector de cuentas falso), copia tu UID y date de alta:
 
 ```bash
 ADMIN_UID=<uid> npm run seed:emu -- --only-admin
@@ -203,36 +278,58 @@ ADMIN_UID=<uid> npm run seed:emu -- --only-admin
 
 ## Cómo probarlo
 
-Todo esto funciona igual en modo demo que con Firebase.
+Todo funciona igual en modo demo que con Firebase.
 
-### Publicar una novedad
+### Apuntar una jornada
 
-1. **Entrar** → elige un entrenador (demo) o entra con Google (Firebase, con tu cuenta en `members`).
-2. **Publicar** en la cabecera. Escribe un título de al menos 3 caracteres y un texto. La vista previa se actualiza mientras escribes: prueba `## Subtítulo`, `- lista`, `**negrita**` y `> cita`.
-3. Opcional: enlázala a un torneo y a un combate concreto. Aparecerá en la ficha de ambos.
-4. **Publicar**. Aparece el aviso "Novedad publicada" y la crónica, ya en **Novedades**.
-5. Desde la crónica:
-   - **Editar** cambia el texto. Si intentas salir con cambios sin guardar, te lo avisa.
-   - **Archivar** la oculta al público, aunque los miembros la siguen viendo en la pestaña **Archivadas**.
-   - **Eliminar** la borra. Pide confirmación y te ofrece archivarla en su lugar.
-6. **Guardar borrador** la deja visible solo para miembros, en la pestaña **Borradores**.
+1. **Apuntar jornada**, en la cabecera.
+2. La web propone la jornada siguiente con todos los emparejamientos. Si alguien falta, quítalo en "Quién juega".
+3. En cada emparejamiento, toca el marcador (2-1, 3-0…). Solo se ofrecen marcadores válidos para el torneo.
+4. Opcional: en "Detalles" se pegan los equipos tal cual salen de Showdown, el enlace a la repetición y una nota.
+5. Mientras apuntas, a la derecha (abajo en el móvil) ves cómo quedará la tabla.
+6. **Guardar**. Si faltan combates, te pregunta si quieres guardar los que hay. Al volver, la jornada sigue donde la dejaste. El borrador se guarda en el navegador por si cierras la pestaña.
 
-### Filtrar y ordenar combates
+Para un combate suelto, o para corregir o borrar uno, usa **Combates** y abre el combate.
 
-En **Combates**:
+### Clasificación y compartir
 
-- **Buscar** encuentra entrenadores, Pokémon de los equipos, rondas o notas. Prueba "gengar".
-- **Entrenador** muestra su balance (victorias, derrotas y porcentaje) y activa los filtros **Sus victorias** y **Sus derrotas**.
-- **Torneo**, **Formato** y **Resultado** filtran por edición, formato y resultado. En Resultado, **Ajustados** muestra los combates ganados por una sola partida y **Barridas** el resto.
-- Para ordenar, pulsa las cabeceras **Fecha**, **Torneo y ronda** o **Resultado**, o usa el selector **Ordenar por**. Las filas se deslizan a su sitio nuevo.
-- Los filtros activos aparecen como etiquetas que se quitan con un toque. La URL cambia: cópiala y compártela.
-- Pulsa una fila para abrir el detalle, con equipos, notas, historial entre los dos y crónicas relacionadas.
-- **Registrar combate** (miembros): por ejemplo, la final de la Copa Costa. La fila nueva se resalta, y la clasificación, el cuadro y el campeón se actualizan solos.
+- **Ver tras la jornada** enseña la tabla de cualquier jornada pasada, con flechas de cuánto ha subido o bajado cada uno.
+- **Cómo ha ido cambiando** muestra los puntos acumulados por jornada, con su tabla de datos.
+- **Cara a cara** muestra las partidas ganadas y perdidas de cada uno contra cada uno.
+- **Compartir la tabla como imagen** genera una imagen de 1080×1350, lista para el grupo. En el móvil abre el menú de compartir; en el ordenador la descarga.
+- **Copiar resumen para el grupo** copia un texto con formato de WhatsApp.
 
-En **Clasificación** puedes cambiar entre histórico y cada edición, y entre todo, liguilla y eliminatorias. En móvil, la tabla se convierte en fichas, sin scroll horizontal.
+### Fichas de entrenador
+
+En **Entrenadores**, cada ficha tiene su escena de Game Boy, sus números, su balance contra cada rival, sus últimos combates y los Pokémon que más saca. Cada uno puede editar su apodo, su Pokémon favorito y su lema.
+
+### Añadir sprites a la Game Boy
+
+Los sprites están en `src/components/pixel/sprites.ts`. Son rejillas de texto con cinco caracteres:
+
+- `.` transparente;
+- `w` claro;
+- `l` medio claro;
+- `d` medio oscuro;
+- `k` oscuro.
+
+Dibuja la rejilla y regístrala:
+
+- en `TRAINER_SPRITES`, por id de jugador (`'p-prego'`);
+- o en `POKEMON_SPRITES`, por nombre en minúsculas (`'gengar'`).
+
+Quien no tenga sprite propio sale con uno genérico. Un Pokémon sin sprite sale como Poké Ball.
+
+### Novedades y combates
+
+- **Publicar** crea una crónica, con vista previa mientras escribes. Puede enlazarse a un torneo y a un combate. Desde la crónica se puede editar, archivar o eliminar.
+- En **Combates**:
+  - **Buscar** encuentra entrenadores, Pokémon, jornadas y notas.
+  - Hay filtros por entrenador, torneo, formato y resultado, y orden por fecha, torneo o resultado.
+  - La URL guarda los filtros.
 
 ### Accesibilidad y movimiento
 
-- Con "reducir movimiento" activado en el sistema, no hay parallax, las nubes y la hierba se quedan quietas, y el contenido aparece sin animación.
-- Todo se maneja con teclado: pestañas con flechas, diálogos con Escape y la sopa de letras con flechas, Enter o Espacio.
-- Si el JavaScript tarda o falla, el contenido nunca se queda oculto esperando su animación.
+- Con "reducir movimiento" activado en el sistema no hay parallax ni animaciones en bucle, y el contenido aparece sin animación. Hay una prueba de extremo a extremo que lo comprueba.
+- Todo se maneja con teclado: pestañas con flechas, diálogos con Escape, marcadores de la jornada como botones de opción.
+- En el móvil, la tabla, la jornada y la administración caben sin scroll horizontal. También lo comprueban las pruebas.
