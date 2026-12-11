@@ -9,6 +9,7 @@ export const NAV = [
   { to: '/novedades', label: 'Novedades' },
   { to: '/combates', label: 'Combates' },
   { to: '/clasificacion', label: 'Clasificación' },
+  { to: '/records', label: 'Récords' },
   { to: '/entrenadores', label: 'Entrenadores' },
   { to: '/torneos', label: 'Torneos' },
 ];
@@ -98,6 +99,16 @@ export function Header() {
                     <Link role="menuitem" className="account__item" to={`/entrenadores/${player.id}`} onClick={() => setAccountOpen(false)}>
                       Mi ficha
                     </Link>
+                  )}
+                  {isMember && (
+                    <>
+                      <Link role="menuitem" className="account__item" to="/jornada" onClick={() => setAccountOpen(false)}>
+                        Apuntar jornada
+                      </Link>
+                      <Link role="menuitem" className="account__item" to="/publicar" onClick={() => setAccountOpen(false)}>
+                        Publicar novedad
+                      </Link>
+                    </>
                   )}
                   {user.member?.role === 'admin' && (
                     <Link role="menuitem" className="account__item" to="/admin" onClick={() => setAccountOpen(false)}>

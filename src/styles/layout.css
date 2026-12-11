@@ -34,6 +34,7 @@
 
 .logo {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 10px;
   font-size: 1.125rem;
@@ -228,7 +229,15 @@
   color: var(--sky-800);
 }
 
-@media (max-width: 880px) {
+/* Los botones de publicar solo caben con pantalla ancha; si no, están en el menú de la cuenta. */
+@media (max-width: 1279px) {
+  .site-header__publish {
+    display: none;
+  }
+}
+
+/* Con seis secciones el menú ya no cabe junto al logo por debajo de este ancho. */
+@media (max-width: 1000px) {
   .site-nav,
   .site-header__publish {
     display: none;

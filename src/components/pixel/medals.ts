@@ -1,3 +1,4 @@
+import { ofTournament } from '../../lib/format';
 import type { Biome, Tournament } from '../../data/types';
 import type { ColorSprite } from './colorSprite';
 
@@ -60,7 +61,7 @@ export const MEDALS: Record<string, MedalDesign> = {
 export function medalFor(t: Tournament): MedalDesign {
   return (
     MEDALS[t.id] ?? {
-      name: `Medalla de la ${t.name}`,
+      name: `Medalla ${ofTournament(t.name)}`,
       meaning: 'La gema de la liga, tallada en la piedra del paisaje de este torneo.',
       sprite: gem({ ...GOLD, ...BY_BIOME[t.biome] }),
     }

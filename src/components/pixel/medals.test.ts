@@ -23,6 +23,7 @@ describe('medallas', () => {
   it('los torneos sin medalla propia la reciben con los colores de su paisaje', () => {
     const m = medalFor(t({ id: 'copa-hielo', name: 'Copa Hielo', biome: 'snow' }));
     expect(m.name).toBe('Medalla de la Copa Hielo');
+    expect(medalFor(t({ id: 'nieves', name: 'Torneo de las Nieves' })).name).toBe('Medalla del Torneo de las Nieves');
     expect(m.sprite.palette.g).not.toBe(medalFor(t({ id: 'copa-fundadores' })).sprite.palette.g);
   });
 

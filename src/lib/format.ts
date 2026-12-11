@@ -45,3 +45,9 @@ export function autoExcerpt(body: string, max = 180) {
 export function readingMinutes(body: string) {
   return Math.max(1, Math.round(body.split(/\s+/).length / 200));
 }
+
+/** «de la Copa Fundadores», «del Torneo de las Nieves»: el artículo según la primera palabra del nombre. */
+export function ofTournament(name: string): string {
+  const feminine = /^(copa|liga|liguilla|serie|final|temporada|gran copa)\b/i.test(name.trim());
+  return feminine ? `de la ${name}` : `del ${name}`;
+}

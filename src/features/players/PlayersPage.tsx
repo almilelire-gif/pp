@@ -5,6 +5,7 @@ import { trainerSprite } from '../../components/pixel/sprites';
 import { EmptyState, Skeleton } from '../../components/ui/States';
 import { useLeague } from '../../data/LeagueProvider';
 import { tournamentStandings } from '../../data/standings';
+import { ofTournament } from '../../lib/format';
 
 /** Los entrenadores de la liga, en el orden del torneo actual. */
 export default function PlayersPage() {
@@ -19,7 +20,7 @@ export default function PlayersPage() {
     <>
       <PageHeader
         title="Entrenadores"
-        lead={t ? `Quién es quién en la liga, en el orden de la ${t.name}.` : 'Quién es quién en la liga.'}
+        lead={t ? `Quién es quién en la liga, en el orden ${ofTournament(t.name)}.` : 'Quién es quién en la liga.'}
         biome="meadow"
         seed={18}
       />

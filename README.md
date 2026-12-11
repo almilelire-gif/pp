@@ -337,6 +337,16 @@ Para enseñarlos sin esperar a la suerte, añade `?variocolor` o `?ho-oh` a la d
 
 Los dibujos están en `src/components/pixel/wild/` (un archivo por paisaje; Ho-Oh en `legend.ts` y los colores variocolor en `shiny.ts`). Quién vive dónde y qué hace está en `wild/place.ts`, y las animaciones, al final de `styles/pixel.css`. Una escena los lleva si se le pasa `wild` a `PixelScene`.
 
+### Récords
+
+La página **Récords** (`/records`) se calcula sola con los combates apuntados uno a uno:
+- **Mejores marcas**, en una pantalla de consola: la racha más larga (y la que sigue viva), más barridas (ganar sin ceder ni una partida), la mejor jornada, las jornadas perfectas y los títulos. Las que aún no tienen dueño salen con rayas y lo que hace falta para estrenarlas.
+- **Rivalidades:** la bestia negra (el emparejamiento más desigual) y el clásico (el más igualado). Hace falta haberse enfrentado al menos 3 veces.
+- **Pokémon:** los 5 más usados y el que más gana (con al menos 3 combates). Salen de los equipos que se apuntan con cada combate.
+- **Muro de campeones:** la medalla de cada torneo y quién la ganó.
+
+Las jornadas que un torneo arrastra como resumen (las 1 a 3 de la Copa Fundadores) no cuentan, porque no se sabe quién ganó a quién. Los cálculos están en `src/data/records.ts`.
+
 ### Medallas de torneo
 
 Cada torneo tiene una medalla en pixel art a color, en `src/components/pixel/medals.ts`. La de la Copa Fundadores es una esmeralda en un marco dorado con cinco remaches, uno por fundador. Mientras el torneo está en juego, su página enseña la medalla sin dueño. Cuando un admin lo marca como **terminado** y elige campeón, la medalla pasa a esa persona: aparece en la esquina de sus avatares, en su pantalla de la ficha, junto a su nombre en la clasificación y en el Palmarés. Para dar a un torneo nuevo su propio diseño, añádelo a `MEDALS` con el id del torneo; si no, recibe la misma gema tallada en la piedra de su paisaje: zafiro en la costa, hielo en la nieve y rubí en el volcán.
