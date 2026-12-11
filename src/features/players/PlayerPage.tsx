@@ -58,7 +58,7 @@ export default function PlayerPage() {
                 <dt>{currentTournament.name}</dt>
                 <dd>
                   <span className="profile__big">{c.rank}º</span> con {c.points} {c.points === 1 ? 'punto' : 'puntos'} en {c.matchdays}{' '}
-                  {c.matchdays === 1 ? 'jornada' : 'jornadas'} ({c.diff > 0 ? `+${c.diff}` : c.diff})
+                  {c.matchdays === 1 ? 'jornada' : 'jornadas'}, con diferencia de {c.diff > 0 ? `+${c.diff}` : c.diff < 0 ? `−${-c.diff}` : '0'}
                 </dd>
               </div>
             )}

@@ -1,3 +1,9 @@
+/* Los cuatro tonos de la Game Boy: consola de la portada, fichas y avatares. */
+.gb-w { fill: #e3ecbd; }
+.gb-l { fill: #8fa36b; }
+.gb-d { fill: #4f6a3a; }
+.gb-k { fill: #23331b; }
+
 /* ================= Escenas pixel art ================= */
 .px-scene {
   position: absolute;

@@ -1,6 +1,27 @@
 import { LEAGUE } from '../../config/league';
 import type { StandingRow } from '../../data/standings';
 import type { Match, Player, Tournament } from '../../data/types';
+import { headCrop } from '../../components/pixel/PixelSprite';
+import { TRAINER_SPRITES, type Sprite } from '../../components/pixel/sprites';
+
+const GB = { w: '#e3ecbd', l: '#8fa36b', d: '#4f6a3a', k: '#23331b' } as const;
+
+/** Cabeza del sprite de un entrenador, píxel a píxel, sobre la pantalla de la Game Boy. */
+function drawHead(g: CanvasRenderingContext2D, sprite: Sprite, x: number, y: number, size: number) {
+  const c = headCrop(sprite);
+  const px = Math.floor(size / c.w);
+  const ox = x + Math.floor((size - c.w * px) / 2);
+  const oy = y + size - c.h * px;
+  for (let row = 0; row < c.h; row++) {
+    const line = sprite.rows[c.y + row] ?? '';
+    for (let col = 0; col < c.w; col++) {
+      const shade = line[c.x + col] as keyof typeof GB | '.';
+      if (shade === '.' || !shade) continue;
+      g.fillStyle = GB[shade];
+      g.fillRect(ox + col * px, oy + row * px, px, px);
+    }
+  }
+}
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `-${-n}` : '0');
 
@@ -103,9 +124,9 @@ export async function standingsImage(t: Tournament, day: number | null, rows: St
       g.fillRect(64, mid - 30, 60, 60);
     }
     g.fillStyle = '#16202b';
-    g.font = `600 44px ${PIXEL}`;
+    g.font = `800 40px ${SANS}`;
     g.textAlign = 'center';
-    g.fillText(String(r.rank), 94, mid + 15);
+    g.fillText(String(r.rank), 94, mid + 14);
 
     // Movimiento respecto a la jornada anterior.
     if (r.previousRank != null && r.previousRank !== r.rank) {
@@ -115,12 +136,21 @@ export async function standingsImage(t: Tournament, day: number | null, rows: St
       g.fillText(`${up ? '▲' : '▼'}${Math.abs(r.previousRank - r.rank)}`, 160, mid + 9);
     }
 
-    // Avatar: cuadrado del color del entrenador con su inicial.
-    g.fillStyle = p?.color ?? '#8a96a3';
-    g.fillRect(200, mid - 28, 56, 56);
-    g.fillStyle = '#ffffff';
-    g.font = `700 28px ${SANS}`;
-    g.fillText((p?.name ?? '?').charAt(0).toUpperCase(), 228, mid + 10);
+    // Avatar: su cabeza en pixel art (o la inicial sobre su color, si aún no tiene sprite).
+    const sprite = p ? TRAINER_SPRITES[p.id] : undefined;
+    if (sprite) {
+      g.fillStyle = '#c5d69a';
+      g.fillRect(196, mid - 32, 64, 64);
+      drawHead(g, sprite, 198, mid - 32, 60);
+      g.fillStyle = p?.color ?? '#8a96a3';
+      g.fillRect(196, mid + 28, 64, 4);
+    } else {
+      g.fillStyle = p?.color ?? '#8a96a3';
+      g.fillRect(200, mid - 28, 56, 56);
+      g.fillStyle = '#ffffff';
+      g.font = `700 28px ${SANS}`;
+      g.fillText((p?.name ?? '?').charAt(0).toUpperCase(), 228, mid + 10);
+    }
 
     g.textAlign = 'left';
     g.fillStyle = '#16202b';

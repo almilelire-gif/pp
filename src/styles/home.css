@@ -228,10 +228,6 @@
 }
 
 /* Presentación al estilo de un combate: entrenador y Pokémon, cada uno con su nombre. */
-.gb-w { fill: #e3ecbd; }
-.gb-l { fill: #8fa36b; }
-.gb-d { fill: #4f6a3a; }
-.gb-k { fill: #23331b; }
 
 .lcd__stage {
   display: flex;

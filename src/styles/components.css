@@ -484,6 +484,17 @@ textarea.field__control {
   );
 }
 
+.avatar--sprite {
+  align-items: end;
+  background: #c5d69a;
+  box-shadow: inset 0 calc(var(--c) * -1) 0 var(--avatar, #8a96a3);
+}
+
+.avatar--sprite svg {
+  display: block;
+  margin-bottom: var(--c);
+}
+
 .avatar--s {
   --s: 26px;
   --c: 2px;
