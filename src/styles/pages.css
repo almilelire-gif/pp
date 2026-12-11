@@ -2905,3 +2905,131 @@
   font-variant: small-caps;
   letter-spacing: 0.06em;
 }
+
+/* Recorte de periódico: así salen las noticias de Prensa en las listas. */
+.clip {
+  max-width: 460px;
+}
+
+.clip__link {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px 14px;
+  border: 1px solid #d9d5c8;
+  border-radius: 2px;
+  background: #f1efe7;
+  color: #1d1c19;
+  font-family: var(--font-serif);
+  text-decoration: none;
+  box-shadow: 0 1px 0 #d9d5c8, 0 8px 20px -12px rgb(29 28 25 / 0.35);
+  rotate: -0.6deg;
+  transition:
+    rotate 0.3s var(--ease-out),
+    translate 0.3s var(--ease-out),
+    box-shadow 0.3s;
+}
+
+@media (hover: hover) {
+  .clip__link:hover {
+    rotate: 0deg;
+    translate: 0 -2px;
+    box-shadow: 0 1px 0 #d9d5c8, var(--shadow-float);
+  }
+}
+
+.clip__flag {
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.clip__dateline {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 3px double #1d1c19;
+  border-bottom: 1px solid #1d1c19;
+  color: #4a4740;
+  font-size: 11px;
+}
+
+.clip__main {
+  display: block;
+  margin-top: 2px;
+}
+
+/* Foto en miniatura, en blanco y negro como la de la noticia. */
+.clip__photo {
+  float: right;
+  margin: 2px 0 6px 12px;
+  padding: 4px;
+  border: 1px solid #b9b4a5;
+  background: #dcd8cc;
+}
+
+.clip__photo svg {
+  display: block;
+}
+
+.clip__photo .gb-w { fill: #ece9df; }
+.clip__photo .gb-l { fill: #a19d92; }
+.clip__photo .gb-d { fill: #5d5a53; }
+.clip__photo .gb-k { fill: #1d1c19; }
+
+.clip__kicker {
+  display: block;
+  color: #a3271b;
+  font-size: 12px;
+  font-variant: small-caps;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.clip__title {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.clip__excerpt {
+  display: -webkit-box;
+  margin-top: 6px;
+  overflow: hidden;
+  color: #4a4740;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.clip__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  clear: both;
+  padding-top: 8px;
+  border-top: 1px solid #cfcabb;
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.clip__foot > :last-child {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clip__link {
+    transition: none;
+  }
+}
