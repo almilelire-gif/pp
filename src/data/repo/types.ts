@@ -23,6 +23,12 @@ export interface LeagueRepository {
   createMatches(inputs: MatchInput[], author: SessionUser): Promise<string[]>;
   updateMatch(id: string, input: MatchInput): Promise<void>;
   deleteMatch(id: string): Promise<void>;
+  /** Cambios en la ficha de un entrenador (el propio entrenador solo puede tocar apodo, favorito y lema). */
+  updatePlayer(id: string, patch: Partial<Omit<Player, 'id'>>): Promise<void>;
+  /** Alta o edición completa (solo admin). */
+  savePlayer(player: Player): Promise<void>;
+  /** Alta o edición de un torneo (solo admin). */
+  saveTournament(t: Tournament): Promise<void>;
 }
 
 export interface DemoAccount {

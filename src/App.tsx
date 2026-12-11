@@ -15,6 +15,8 @@ const StandingsPage = lazy(() => import('./features/standings/StandingsPage'));
 const TournamentsPage = lazy(() => import('./features/tournaments/TournamentsPage'));
 const TournamentPage = lazy(() => import('./features/tournaments/TournamentPage'));
 const MatchdayPage = lazy(() => import('./features/matches/MatchdayPage'));
+const PlayersPage = lazy(() => import('./features/players/PlayersPage'));
+const PlayerPage = lazy(() => import('./features/players/PlayerPage'));
 const LoginPage = lazy(() => import('./features/auth/LoginPage'));
 const NotFoundPage = lazy(() => import('./features/NotFoundPage'));
 
@@ -32,6 +34,8 @@ const router = createBrowserRouter([
       { path: 'clasificacion', element: <StandingsPage /> },
       { path: 'torneos', element: <TournamentsPage /> },
       { path: 'torneos/:id', element: <TournamentPage /> },
+      { path: 'entrenadores', element: <PlayersPage /> },
+      { path: 'entrenadores/:id', element: <PlayerPage /> },
       { path: 'entrar', element: <LoginPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

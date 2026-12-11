@@ -9,6 +9,7 @@ export const NAV = [
   { to: '/novedades', label: 'Novedades' },
   { to: '/combates', label: 'Combates' },
   { to: '/clasificacion', label: 'Clasificación' },
+  { to: '/entrenadores', label: 'Entrenadores' },
   { to: '/torneos', label: 'Torneos' },
 ];
 

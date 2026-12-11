@@ -35,6 +35,13 @@ service cloud.firestore {
     match /players/{playerId} {
       allow read: if true;
       allow write: if isAdmin();
+      // Cada entrenador puede retocar su propia ficha, pero solo apodo, favorito y lema.
+      allow update: if isMember()
+        && get(memberDoc()).data.get('playerId', null) == playerId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname', 'favoritePokemon', 'motto'])
+        && isStr(request.resource.data.nickname, 1, 40)
+        && isStr(request.resource.data.favoritePokemon, 0, 40)
+        && isStr(request.resource.data.get('motto', ''), 0, 120);
     }
 
     // ---------- Torneos / ediciones ----------

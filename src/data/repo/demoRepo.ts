@@ -150,6 +150,22 @@ export function createDemoBackend(): Backend {
       await wait();
       store.set({ matches: store.get().matches.filter((m) => m.id !== id) });
     },
+    async updatePlayer(id, patch) {
+      await wait();
+      store.set({ players: store.get().players.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
+    },
+    async savePlayer(player) {
+      await wait();
+      const list = store.get().players;
+      store.set({ players: list.some((p) => p.id === player.id) ? list.map((p) => (p.id === player.id ? player : p)) : [...list, player] });
+    },
+    async saveTournament(t) {
+      await wait();
+      const list = store.get().tournaments;
+      store.set({
+        tournaments: (list.some((x) => x.id === t.id) ? list.map((x) => (x.id === t.id ? t : x)) : [t, ...list]).sort((a, b) => b.edition - a.edition),
+      });
+    },
   };
 
   const accounts: DemoAccount[] = store.get().players.map((p) => ({ uid: `demo-${p.id}`, displayName: p.name, playerId: p.id }));

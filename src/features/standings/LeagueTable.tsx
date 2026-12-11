@@ -51,7 +51,7 @@ export function LeagueTable({ rows, scoring, caption }: { rows: StandingRow[]; s
                 <Movement row={r} />
               </td>
               <th scope="row" className="lt-player">
-                <Link to={`/combates?jugador=${r.playerId}`} className="player-cell">
+                <Link to={`/entrenadores/${r.playerId}`} className="player-cell">
                   <Avatar player={p} size="s" />
                   <span className="cell-main">{p?.name ?? '?'}</span>
                 </Link>
@@ -105,7 +105,7 @@ export function HistoryTable({ rows }: { rows: HistoryRow[] }) {
             <tr key={r.playerId} className={`lt-row${r.rank <= 3 ? ` lt-row--top${r.rank}` : ''}`} style={{ viewTransitionName: `st-${r.playerId}` }}>
               <td className="lt-rank"><span className="rank">{r.rank}</span></td>
               <th scope="row" className="lt-player">
-                <Link to={`/combates?jugador=${r.playerId}`} className="player-cell">
+                <Link to={`/entrenadores/${r.playerId}`} className="player-cell">
                   <Avatar player={p} size="s" />
                   <span className="cell-main">{p?.name ?? '?'}</span>
                 </Link>

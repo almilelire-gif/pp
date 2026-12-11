@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
-import { PixelSprite } from '../../components/pixel/PixelSprite';
-import { POKE_BALL, pokemonSprite, trainerSprite } from '../../components/pixel/sprites';
+import { GbStage } from '../../components/pixel/GbStage';
 import { useLeague } from '../../data/LeagueProvider';
 import { formatShortDate } from '../../lib/format';
 import type { useLeagueSnapshot } from './useLeagueSnapshot';
@@ -36,9 +35,6 @@ export function Handheld({ snap }: { snap: Snapshot }) {
     }
   }
 
-  const trainer = featured ? trainerSprite(featured.id) : null;
-  const mon = featured?.favoritePokemon ? pokemonSprite(featured.favoritePokemon) : null;
-  const monName = featured?.favoritePokemon?.trim() || '???';
 
   return (
     <aside className="handheld" aria-label="Estado del torneo actual">
@@ -50,25 +46,9 @@ export function Handheld({ snap }: { snap: Snapshot }) {
               <span className="lcd__status">{t.status === 'live' ? 'EN JUEGO' : 'FINAL'}</span>
             </p>
 
-            {featured && trainer ? (
+            {featured ? (
               <>
-                <div
-                  className="lcd__stage"
-                  role="img"
-                  aria-label={`${featured.name}${featured.favoritePokemon ? ` con su Pokémon favorito, ${featured.favoritePokemon}` : ''}`}
-                >
-                  <div className="lcd__actor lcd__actor--trainer">
-                    <PixelSprite sprite={trainer} scale={2} />
-                    <span className="lcd__name" aria-hidden="true">{featured.name}</span>
-                  </div>
-                  <div className={`lcd__actor lcd__actor--mon${mon?.idle === 'sleep' ? ' is-sleepy' : ''}`}>
-                    {mon?.idle === 'sleep' && (
-                      <span className="lcd__zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
-                    )}
-                    <PixelSprite sprite={mon ?? POKE_BALL} scale={mon?.scale ?? 2} className="lcd__mon" />
-                    <span className="lcd__name" aria-hidden="true">{monName}</span>
-                  </div>
-                </div>
+                <GbStage player={featured} />
                 <div className="lcd__dialog">
                   {lines.map((line, i) => (
                     <p key={line} className="lcd__line" style={{ ['--l' as string]: i }}>{line}</p>

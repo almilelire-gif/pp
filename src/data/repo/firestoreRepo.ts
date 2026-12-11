@@ -22,6 +22,7 @@ import {
   persistentMultipleTabManager,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
   writeBatch,
@@ -204,6 +205,20 @@ export function createFirestoreBackend(): Backend {
     },
     async deleteMatch(id) {
       await deleteDoc(doc(db, 'matches', id));
+    },
+    async updatePlayer(id, patch) {
+      await updateDoc(doc(db, 'players', id), patch);
+    },
+    async savePlayer({ id, ...data }) {
+      await setDoc(doc(db, 'players', id), { ...data, motto: data.motto ?? '' });
+    },
+    async saveTournament({ id, ...data }) {
+      await setDoc(doc(db, 'tournaments', id), {
+        ...data,
+        startDate: Timestamp.fromDate(data.startDate),
+        endDate: data.endDate ? Timestamp.fromDate(data.endDate) : null,
+        nextMatchAt: data.nextMatchAt ? Timestamp.fromDate(data.nextMatchAt) : null,
+      });
     },
   };
 

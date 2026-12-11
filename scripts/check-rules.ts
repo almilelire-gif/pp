@@ -211,6 +211,15 @@ async function main() {
   await expect('editor borra su combate', true, () => deleteDoc(doc(editor.db, 'matches', matchId)));
   await expect('admin borra cualquier combate', true, () => deleteDoc(doc(boss.db, 'matches', otherId)));
 
+  console.log('\nFichas de entrenador');
+  await adb.doc('players/p-editor').set({ name: 'Editor', nickname: 'Ed', color: '#000000', favoritePokemon: '', motto: '' });
+  await adb.doc('players/p-otro').set({ name: 'Otro', nickname: 'Otro', color: '#000000', favoritePokemon: '', motto: '' });
+  await adb.doc(`members/${editor.uid}`).set({ displayName: 'Editor', playerId: 'p-editor', role: 'editor' });
+  await expect('editor cambia su Pokémon favorito', true, () => updateDoc(doc(editor.db, 'players/p-editor'), { favoritePokemon: 'Slaking' }));
+  await expect('editor cambia su propio color', false, () => updateDoc(doc(editor.db, 'players/p-editor'), { color: '#ffffff' }));
+  await expect('editor cambia la ficha de otro', false, () => updateDoc(doc(editor.db, 'players/p-otro'), { favoritePokemon: 'Magikarp' }));
+  await expect('admin cambia la ficha de otro', true, () => updateDoc(doc(boss.db, 'players/p-otro'), { color: '#ffffff' }));
+
   console.log('\nAdministración');
   await expect('editor se hace admin a sí mismo', false, () => updateDoc(doc(editor.db, 'members', editor.uid), { role: 'admin' }));
   await expect('editor crea un torneo', false, () => addDoc(collection(editor.db, 'tournaments'), { name: 'Pirata' }));
@@ -219,7 +228,7 @@ async function main() {
   );
 
   // Limpieza.
-  await Promise.all([`members/${boss.uid}`, `members/${editor.uid}`, 'members/r-new', 'posts/r-published', 'posts/r-draft', 'posts/r-admins', 'tournaments/rules-test', 'tournaments/rules-liga'].map((p) => adb.doc(p).delete()));
+  await Promise.all([`members/${boss.uid}`, `members/${editor.uid}`, 'members/r-new', 'posts/r-published', 'posts/r-draft', 'posts/r-admins', 'tournaments/rules-test', 'tournaments/rules-liga', 'players/p-editor', 'players/p-otro'].map((p) => adb.doc(p).delete()));
   await deleteApp(admin);
 
   console.log(failures ? `\n${failures} comprobaciones fallidas.` : '\nTodas las reglas se comportan como se espera.');

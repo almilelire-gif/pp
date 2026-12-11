@@ -253,11 +253,11 @@
   display: block;
 }
 
-.lcd__actor--trainer {
+.lcd__stage.is-animated .lcd__actor--trainer {
   animation: actor-in-left 0.7s steps(7) 1.5s both;
 }
 
-.lcd__actor--mon {
+.lcd__stage.is-animated .lcd__actor--mon {
   animation: actor-in-right 0.7s steps(7) 1.5s both;
 }
 
