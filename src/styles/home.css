@@ -881,7 +881,7 @@
 .cover {
   display: block;
   container-type: inline-size;
-  aspect-ratio: 720 / 661;
+  aspect-ratio: 1012 / 929;
   filter: drop-shadow(0 18px 18px rgb(22 32 43 / 0.28)) drop-shadow(0 2px 2px rgb(22 32 43 / 0.15));
   transition: transform 0.4s var(--ease-out);
 }
@@ -1032,7 +1032,7 @@ a:focus-visible > .cover {
 .shelf__slot {
   display: grid;
   place-items: center;
-  aspect-ratio: 720 / 661;
+  aspect-ratio: 1012 / 929;
   padding: 16px;
   border: 2px dashed var(--line-strong);
   border-radius: 14px;
