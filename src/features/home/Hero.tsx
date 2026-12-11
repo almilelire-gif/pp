@@ -1,11 +1,10 @@
 import type { MouseEvent } from 'react';
-import { Link } from 'react-router';
 import { LEAGUE } from '../../config/league';
 import { useLeague } from '../../data/LeagueProvider';
 import { PixelScene } from '../../components/pixel/PixelScene';
 import { TerrainEdge } from '../../components/pixel/TerrainEdge';
-import { formatShortDate } from '../../lib/format';
 import { prefersReducedMotion } from '../../motion/hooks';
+import { Handheld } from './Handheld';
 import { useLeagueSnapshot } from './useLeagueSnapshot';
 
 /** Salta a un bloque de la portada dejando su título justo bajo la cabecera fija. */
@@ -40,7 +39,7 @@ export function Hero() {
         </h1>
         <p className="hero__lead">
           {players.length > 0
-            ? `Resultados, crónicas y clasificación de la ${LEAGUE.name}. ${players.length} entrenadores, ${tournaments.length} ediciones y ninguna excusa.`
+            ? `Resultados, crónicas y clasificación de la ${LEAGUE.name}. ${players.length} entrenadores, ${tournaments.length === 1 ? 'un torneo' : `${tournaments.length} torneos`} y ninguna excusa.`
             : LEAGUE.description}
         </p>
         <div className="hero__actions">
@@ -55,66 +54,5 @@ export function Hero() {
       <Handheld snap={snap} />
       <TerrainEdge side="bottom" seed={4} />
     </section>
-  );
-}
-
-function Handheld({ snap }: { snap: ReturnType<typeof useLeagueSnapshot> }) {
-  const { playersById } = useLeague();
-  const name = (id: string) => playersById.get(id)?.name ?? '???';
-  const leader = snap?.standings[0];
-  const t = snap?.tournament;
-
-  return (
-    <aside className="handheld" aria-label="Estado del torneo actual">
-      <div className="handheld__screen" data-on={snap ? '' : undefined}>
-        {snap && t ? (
-          <div className="lcd">
-            <p className="lcd__row lcd__head" style={{ ['--l' as string]: 0 }}>
-              <span>{t.name}</span>
-              <span className="lcd__status">{t.status === 'live' ? 'EN JUEGO' : 'FINAL'}</span>
-            </p>
-            {leader && (
-              <p className="lcd__row" style={{ ['--l' as string]: 1 }}>
-                <span className="lcd__label">Líder</span>
-                <span>{name(leader.playerId)} {leader.points} pts</span>
-              </p>
-            )}
-            {snap.last && (
-              <p className="lcd__row" style={{ ['--l' as string]: 2 }}>
-                <span className="lcd__label">{snap.last.round}</span>
-                <span>
-                  {name(snap.last.playerAId)} {snap.last.scoreA}-{snap.last.scoreB} {name(snap.last.playerBId)}
-                </span>
-              </p>
-            )}
-            {t.nextMatchAt ? (
-              <p className="lcd__row lcd__next" style={{ ['--l' as string]: 3 }}>
-                <span className="lcd__label">Próximo</span>
-                <span>{formatShortDate(t.nextMatchAt)}</span>
-              </p>
-            ) : (
-              t.winnerId && (
-                <p className="lcd__row lcd__next" style={{ ['--l' as string]: 3 }}>
-                  <span className="lcd__label">Campeón</span>
-                  <span>{name(t.winnerId)}</span>
-                </p>
-              )
-            )}
-            <span className="lcd__cursor" aria-hidden="true" />
-          </div>
-        ) : (
-          <p className="lcd lcd--boot">Cargando…</p>
-        )}
-      </div>
-      <div className="handheld__controls" aria-hidden="true">
-        <span className="handheld__dpad" />
-        <span className="handheld__ab"><i /><i /></span>
-      </div>
-      {t && (
-        <Link to={`/torneos/${t.id}`} className="handheld__link">
-          Abrir el cuadro de la {t.name}
-        </Link>
-      )}
-    </aside>
   );
 }
