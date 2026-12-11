@@ -1,0 +1,52 @@
+# Publica en la web las novedades escritas como archivos en content/novedades/.
+# Se lanza al subir cambios en esa carpeta, o a mano desde Actions («Publicar novedades»).
+# Las que ya existen en la web no se tocan: lo que se edite allí manda.
+name: Publicar novedades
+
+on:
+  push:
+    branches: [claude/stoic-pascal-d6g951]
+    paths: ['content/novedades/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: novedades
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Comprobar la clave
+        if: env.HAS_KEY != 'true'
+        run: |
+          echo "::error::Falta el secreto FIREBASE_SERVICE_ACCOUNT; no se puede publicar."
+          exit 1
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Preparar la clave
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/clave.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/clave.json" >> "$GITHUB_ENV"
+          echo "PROJECT_ID=$(jq -r .project_id "$RUNNER_TEMP/clave.json")" >> "$GITHUB_ENV"
+
+      - name: Publicar
+        run: npx tsx scripts/publish-posts.ts
+
+      - name: Borrar la clave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/clave.json"
