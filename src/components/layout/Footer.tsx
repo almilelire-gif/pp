@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { LEAGUE } from '../../config/league';
 import { useLeague } from '../../data/LeagueProvider';
 import { PixelScene } from '../pixel/PixelScene';
@@ -8,10 +8,12 @@ import { NAV } from './Header';
 /** Cierre de todas las páginas: enlaces a la izquierda y la escena de girasoles a la derecha. */
 export function Footer() {
   const { mode } = useLeague();
+  // En la portada no va la tarjeta de los girasoles: ya hay paisaje de sobra.
+  const home = useLocation().pathname === '/';
 
   return (
     <footer className="site-footer">
-      <div className="container site-footer__grid">
+      <div className={`container site-footer__grid${home ? ' site-footer__grid--solo' : ''}`}>
         <div className="site-footer__main">
           <h2 className="site-footer__title">
             Cada combate cuenta.
@@ -38,6 +40,7 @@ export function Footer() {
         </div>
 
         {/* Cierre visual. El próximo combate ya está en la consola de la portada: aquí no se repite. */}
+        {!home && (
         <figure className="footer-card">
           <PixelScene biome="meadow" seed={77} w={84} h={105} horizon={0.55} sunflowers tufts={false} className="footer-card__scene" />
           <figcaption className="footer-card__body">
@@ -45,6 +48,7 @@ export function Footer() {
             <span className="footer-card__date">{LEAGUE.tagline}</span>
           </figcaption>
         </figure>
+        )}
       </div>
       <div className="site-footer__ground" aria-hidden="true">
         <TerrainEdge side="top" seed={19} color="var(--paper)" />

@@ -398,6 +398,10 @@
   color: inherit;
 }
 
+.site-footer__grid--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .footer-card {
   position: relative;
   isolation: isolate;
