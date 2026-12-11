@@ -391,7 +391,7 @@
 
 .results-bar__count strong {
   color: var(--ink);
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 18px;
 }
 
@@ -808,7 +808,7 @@
   height: 26px;
   padding: 0 6px;
   border-radius: var(--r-s);
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 17px;
   font-weight: 600;
 }
@@ -828,7 +828,7 @@
 
 .move {
   margin-left: 8px;
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 13px;
 }
 
@@ -859,7 +859,7 @@
 }
 
 .pts {
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 22px;
   font-weight: 600;
 }
@@ -1228,7 +1228,7 @@
 .match-detail__score {
   display: flex;
   gap: 8px;
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 46px;
   font-weight: 700;
   line-height: 1;
@@ -1312,7 +1312,7 @@
 
 .field__control--score {
   width: 80px;
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 20px;
   text-align: center;
 }
@@ -1478,7 +1478,7 @@
 
 .group-list__rank {
   color: var(--ink-3);
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
 }
 
 .group-list__row.is-qualified .group-list__rank {
@@ -1487,7 +1487,19 @@
 }
 
 .group-list__name {
+  overflow: hidden;
+  color: inherit;
   font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  a.group-list__name:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .group-list__rec {
@@ -1497,7 +1509,7 @@
 }
 
 .group-list__pts {
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 18px;
   font-weight: 600;
   text-align: right;
@@ -1735,7 +1747,7 @@
 
 .mday__num {
   color: var(--ink-3);
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: var(--fs-s);
 }
 
@@ -1784,7 +1796,7 @@
   padding: 7px 10px;
   border-radius: var(--r-pill);
   color: var(--ink-2);
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 17px;
   line-height: 1;
   text-align: center;
@@ -1815,7 +1827,7 @@
 .mday__saved {
   display: grid;
   justify-items: center;
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 17px;
   line-height: 1.1;
 }
@@ -2098,7 +2110,7 @@
 }
 
 .profile__big {
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 30px;
   line-height: 1.1;
 }

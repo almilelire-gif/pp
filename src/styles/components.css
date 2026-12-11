@@ -528,7 +528,7 @@ textarea.field__control {
   border-radius: var(--r-s);
   background: var(--ink);
   color: #fff;
-  font-family: var(--font-pixel);
+  font-family: var(--font-num);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.3;

@@ -25,6 +25,7 @@ export function Footer() {
               ))}
             </ul>
             <ul className="site-footer__links">
+              <li><Link to="/jornada">Apuntar la jornada</Link></li>
               <li><Link to="/publicar">Publicar una novedad</Link></li>
               <li><Link to="/combates">Buscar un combate</Link></li>
               <li><Link to="/entrar">Acceso de miembros</Link></li>

@@ -2,25 +2,27 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useLeague } from '../../data/LeagueProvider';
 import type { Tournament } from '../../data/types';
-import { formatDate, formatPercent, formatWeekday } from '../../lib/format';
+import { formatDate, formatPercent, formatShortDate, formatWeekday } from '../../lib/format';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { Avatar } from '../ui/Avatar';
 import { FormDots, Score } from '../ui/Score';
 import { Tabs } from '../ui/Tabs';
 import { buildGraph, edgePath, type GraphNode, type GraphView } from './leagueGraph';
 
-const VIEWS: { value: GraphView; label: string }[] = [
-  { value: 'cuadro', label: 'Cuadro' },
+const views = (knockout: boolean): { value: GraphView; label: string }[] => [
+  { value: 'cuadro', label: knockout ? 'Cuadro' : 'Jornadas' },
   { value: 'formato', label: 'Formato' },
   { value: 'temporada', label: 'Temporada' },
 ];
 
+const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+
 /**
- * Mapa interactivo del estado de un torneo: cuadro de eliminatoria, reglas o la
- * línea de ediciones. Seleccionar un nodo muestra su ficha en el panel lateral.
+ * Mapa interactivo del estado de un torneo: jornadas (o cuadro de eliminatoria), reglas
+ * o la línea de ediciones. Seleccionar un nodo muestra su ficha en el panel lateral.
  */
 export function LeagueGraph({ tournament, initialView = 'cuadro' }: { tournament: Tournament; initialView?: GraphView }) {
-  const { tournaments, matches, players, playersById } = useLeague();
+  const { tournaments, matches, players, playersById, isMember } = useLeague();
   const vertical = useMediaQuery('(max-width: 640px)');
   const [view, setView] = useState<GraphView>(initialView);
   const graph = useMemo(
@@ -51,12 +53,12 @@ export function LeagueGraph({ tournament, initialView = 'cuadro' }: { tournament
   return (
     <div className="graph panel">
       <div className="graph__bar">
-        <Tabs items={VIEWS} value={view} onChange={setView} label="Vista del mapa de la liga" size="s" panelId="graph-canvas" />
+        <Tabs items={views(tournament.knockout)} value={view} onChange={setView} label="Vista del mapa de la liga" size="s" panelId="graph-canvas" />
         <span className="graph__hint">Toca un nodo para ver su ficha</span>
       </div>
       <div className="graph__body">
         {/* key={view} reinicia las animaciones de trazado al cambiar de vista. */}
-        <div id="graph-canvas" role="tabpanel" className={`graph__canvas graph__canvas--${view}${vertical ? ' is-vertical' : ''}`} key={view + String(vertical)}>
+        <div id="graph-canvas" role="tabpanel" className={`graph__canvas graph__canvas--${view}${view === 'cuadro' && !tournament.knockout ? ' graph__canvas--chain' : ''}${vertical ? ' is-vertical' : ''}`} key={view + String(vertical)}>
           <div className="graph__plane" ref={planeRef}>
           <svg className="graph__edges" viewBox={`0 0 ${size.w || 1} ${size.h || 1}`} aria-hidden="true">
             {graph.edges.map((e, i) => {
@@ -122,6 +124,25 @@ export function LeagueGraph({ tournament, initialView = 'cuadro' }: { tournament
           <span className="gnode__text">
             <span className="gnode__sub">{node.label}</span>
             <span className="gnode__label">{node.playerIds.length === 2 ? `${name(node.playerIds[0])} contra ${name(node.playerIds[1])}` : 'Por jugar'}</span>
+          </span>
+        );
+      case 'matchday': {
+        const lead = node.table[0];
+        return (
+          <>
+            <Avatar player={playersById.get(lead?.playerId ?? '')} size="s" />
+            <span className="gnode__text">
+              <span className="gnode__sub">{node.label}</span>
+              <span className="gnode__label">{lead ? `${name(lead.playerId)}, ${lead.points}` : 'Sin datos'}</span>
+            </span>
+          </>
+        );
+      }
+      case 'next':
+        return (
+          <span className="gnode__text">
+            <span className="gnode__sub">Jornada {node.matchday}</span>
+            <span className="gnode__label">{node.date ? formatShortDate(node.date) : 'Por jugar'}</span>
           </span>
         );
       case 'champion':
@@ -204,6 +225,47 @@ export function LeagueGraph({ tournament, initialView = 'cuadro' }: { tournament
             <p className="detail__text">{node.date ? `Se juega el ${formatWeekday(node.date)}.` : 'Todavía sin fecha.'}</p>
           </div>
         );
+      case 'matchday': {
+        const top = node.table;
+        const incomplete = !node.carry && node.played < node.expected;
+        return (
+          <div className="detail">
+            <p className="detail__kicker">
+              {node.carry ? `${node.label}, en resumen` : node.label}
+              {incomplete ? `: ${node.played} de ${node.expected} combates` : `: ${node.played} combates`}
+            </p>
+            <p className="detail__title">Así quedó la tabla</p>
+            <ol className="detail__table">
+              {top.map((r) => (
+                <li key={r.playerId}>
+                  <span className="detail__table-rank">{r.rank}</span>
+                  <span className="detail__table-name">{name(r.playerId)}</span>
+                  <span className="detail__table-pts">{r.points}<span className="sr-only"> puntos</span></span>
+                  <span className="detail__table-dif">{signed(r.diff)}<span className="sr-only"> de diferencia</span></span>
+                </li>
+              ))}
+            </ol>
+            {node.carry && <p className="detail__text">De estas jornadas solo hay el resumen de la tabla, no los combates uno a uno.</p>}
+            <Link className="btn btn--ghost btn--s" to={`/clasificacion?torneo=${tournament.id}&jornada=${node.upTo}`}>
+              Ver la clasificación completa
+            </Link>
+          </div>
+        );
+      }
+      case 'next':
+        return (
+          <div className="detail">
+            <p className="detail__kicker">Lo siguiente</p>
+            <p className="detail__title">Jornada {node.matchday}</p>
+            <p className="detail__text">
+              {node.date ? `Se juega el ${formatWeekday(node.date)}.` : 'Todavía sin fecha.'} Todos contra todos:{' '}
+              {node.expected} combates.
+            </p>
+            {isMember && (
+              <Link className="btn btn--primary btn--s" to="/jornada">Apuntar la jornada</Link>
+            )}
+          </div>
+        );
       case 'champion':
         return (
           <div className="detail">
@@ -217,7 +279,11 @@ export function LeagueGraph({ tournament, initialView = 'cuadro' }: { tournament
                 <p className="detail__text">{playersById.get(node.playerId)?.motto}</p>
               </>
             ) : (
-              <p className="detail__text">El título se decide en la final. Hasta entonces, todo es posible.</p>
+              <p className="detail__text">
+                {node.tournament.knockout
+                  ? 'El título se decide en la final. Hasta entonces, todo es posible.'
+                  : 'Gana quien más partidas sume cuando se cierre la liga. Hasta entonces, todo es posible.'}
+              </p>
             )}
           </div>
         );

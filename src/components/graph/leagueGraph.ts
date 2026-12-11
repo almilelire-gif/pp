@@ -1,4 +1,5 @@
-import { tournamentStandings, type StandingRow } from '../../data/standings';
+import { nextMatchday, pairings } from '../../data/jornada';
+import { carryOverTotals, tournamentStandings, type StandingRow } from '../../data/standings';
 import type { Match, Player, Tournament, TournamentRule } from '../../data/types';
 
 export type GraphView = 'cuadro' | 'formato' | 'temporada';
@@ -7,6 +8,13 @@ export type GraphNode =
   | { id: string; x: number; y: number; kind: 'seed'; seed: number; playerId: string; row: StandingRow }
   | { id: string; x: number; y: number; kind: 'match'; match: Match; label: string }
   | { id: string; x: number; y: number; kind: 'pending'; label: string; date: Date | null; playerIds: string[] }
+  | {
+      id: string; x: number; y: number; kind: 'matchday';
+      /** Jornada hasta la que llega la tabla de este nodo. */
+      upTo: number; label: string; carry: boolean;
+      played: number; expected: number; table: StandingRow[];
+    }
+  | { id: string; x: number; y: number; kind: 'next'; matchday: number; date: Date | null; played: number; expected: number }
   | { id: string; x: number; y: number; kind: 'champion'; playerId: string | null; tournament: Tournament }
   | { id: string; x: number; y: number; kind: 'hub'; tournament: Tournament }
   | { id: string; x: number; y: number; kind: 'rule'; rule: TournamentRule }
@@ -37,7 +45,57 @@ export function buildGraph(
 ): Graph {
   if (view === 'formato') return formatGraph(tournament, vertical);
   if (view === 'temporada') return seasonGraph(tournament, allTournaments, vertical);
-  return bracketGraph(tournament, matches, players, vertical);
+  return tournament.knockout ? bracketGraph(tournament, matches, players, vertical) : matchdayGraph(tournament, matches, players, vertical);
+}
+
+/** Cuántas jornadas caben en el mapa; las más antiguas se leen en la clasificación. */
+const MAX_STEPS = 5;
+
+/**
+ * Liga sin eliminatoria: una cadena de jornadas (con el resumen arrastrado como primer
+ * eslabón), la siguiente por jugar y el campeón al final.
+ */
+function matchdayGraph(t: Tournament, all: Match[], players: Player[], vertical: boolean): Graph {
+  const own = all.filter((m) => m.tournamentId === t.id && m.stage === 'grupo' && m.matchday != null);
+  const expected = pairings(t.playerIds).length;
+  const carry = t.carryOver;
+  const steps: GraphNode[] = [];
+  if (carry && carry.rows.length) {
+    steps.push({
+      id: 'md-carry', kind: 'matchday', upTo: carry.matchdays, carry: true,
+      label: carry.matchdays > 1 ? `Jornadas 1 a ${carry.matchdays}` : 'Jornada 1',
+      played: carryOverTotals(t).matches, expected: expected * carry.matchdays,
+      table: tournamentStandings(t, all, players, carry.matchdays), x: 0, y: 0,
+    });
+  }
+  const days = [...new Set(own.map((m) => m.matchday!))].filter((d) => d > (carry?.matchdays ?? 0)).sort((a, b) => a - b);
+  for (const d of days) {
+    steps.push({
+      id: `md-${d}`, kind: 'matchday', upTo: d, carry: false, label: `Jornada ${d}`,
+      played: own.filter((m) => m.matchday === d).length, expected,
+      table: tournamentStandings(t, all, players, d), x: 0, y: 0,
+    });
+  }
+  const shown = steps.slice(-MAX_STEPS);
+  const nodes: GraphNode[] = [...shown];
+  if (t.status !== 'finished') {
+    const next = nextMatchday(t, all);
+    const partial = steps.find((n) => n.kind === 'matchday' && !n.carry && n.upTo === next);
+    // Una jornada a medias ya está en la cadena: no se repite como "siguiente".
+    if (!partial) nodes.push({ id: 'next', kind: 'next', matchday: next, date: t.nextMatchAt, played: 0, expected, x: 0, y: 0 });
+  }
+  nodes.push({ id: 'champion', kind: 'champion', playerId: t.winnerId, tournament: t, x: 0, y: 0 });
+
+  const k = nodes.length;
+  const zigzag = k > 4;
+  nodes.forEach((n, i) => {
+    const along = k === 1 ? 50 : 8 + (i / (k - 1)) * 84;
+    const across = zigzag ? (i % 2 === 0 ? 30 : 70) : 50;
+    Object.assign(n, place(along, across, vertical));
+  });
+  const edges: GraphEdge[] = nodes.slice(1).map((n, i) => ({ from: nodes[i].id, to: n.id, shape: 'elbow' }));
+  const lastPlayed = shown[shown.length - 1];
+  return { nodes, edges, defaultId: lastPlayed?.id ?? nodes[0].id };
 }
 
 function bracketGraph(t: Tournament, all: Match[], players: Player[], vertical: boolean): Graph {

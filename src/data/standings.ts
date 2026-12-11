@@ -169,6 +169,17 @@ export function tournamentStandings(t: Tournament, allMatches: Match[], players:
   return computeStandings(matches, players, { scoring: t.scoring, carryOver: t.carryOver, playerIds: t.playerIds });
 }
 
+/**
+ * Lo que cubre el resumen arrastrado y no está registrado combate a combate. En una liga
+ * de todos contra todos cada jornada tiene n·(n-1)/2 combates.
+ */
+export function carryOverTotals(t: Tournament): { matches: number; games: number } {
+  const c = t.carryOver;
+  if (!c || c.rows.length < 2) return { matches: 0, games: 0 };
+  const n = c.rows.length;
+  return { matches: (c.matchdays * n * (n - 1)) / 2, games: c.rows.reduce((sum, r) => sum + r.gamesFor, 0) };
+}
+
 export interface HistoryRow {
   playerId: string;
   rank: number;

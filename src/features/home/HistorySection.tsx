@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Avatar } from '../../components/ui/Avatar';
 import { Skeleton } from '../../components/ui/States';
 import { useLeague } from '../../data/LeagueProvider';
+import { carryOverTotals } from '../../data/standings';
 import { Reveal, stagger } from '../../motion/Reveal';
 
 const STATUS_LABEL = { live: 'En juego', upcoming: 'Próximamente', finished: 'Terminado' } as const;
@@ -17,8 +18,11 @@ export function HistorySection() {
     for (const t of tournaments) if (t.winnerId) titles.set(t.winnerId, (titles.get(t.winnerId) ?? 0) + 1);
     const most = Math.max(0, ...titles.values());
     const leaders = [...titles].filter(([, n]) => n === most).map(([id]) => playersById.get(id)?.name ?? '');
+    // Las jornadas que solo existen como resumen también cuentan.
+    const carried = tournaments.map(carryOverTotals).reduce((a, b) => ({ matches: a.matches + b.matches, games: a.games + b.games }), { matches: 0, games: 0 });
     return {
-      games: matches.reduce((sum, m) => sum + m.scoreA + m.scoreB, 0),
+      matches: matches.length + carried.matches,
+      games: matches.reduce((sum, m) => sum + m.scoreA + m.scoreB, 0) + carried.games,
       leaders:
         most === 0
           ? 'Nadie aún'
@@ -41,7 +45,7 @@ export function HistorySection() {
         <div className="history__aside">
           <dl className="history__stats ri" style={stagger(1)}>
             <div><dt>Ediciones</dt><dd>{loading ? '–' : tournaments.length}</dd></div>
-            <div><dt>Combates</dt><dd>{loading ? '–' : matches.length}</dd></div>
+            <div><dt>Combates</dt><dd>{loading ? '–' : stats.matches}</dd></div>
             <div><dt>Partidas</dt><dd>{loading ? '–' : stats.games}</dd></div>
             <div><dt>Entrenadores</dt><dd>{loading ? '–' : players.length}</dd></div>
             <div className="history__stat-wide"><dt>Más títulos</dt><dd className="history__leader">{loading ? '–' : stats.leaders}</dd></div>

@@ -35,7 +35,7 @@ export function Hero() {
       <div className="container hero__content">
         <h1 id="hero-title" className="hero__title">
           <span className="hero__line">Nuestra liga Pokémon,</span>
-          <span className="hero__line">combate a combate</span>
+          <span className="hero__line">jornada a jornada</span>
         </h1>
         <p className="hero__lead">
           {players.length > 0

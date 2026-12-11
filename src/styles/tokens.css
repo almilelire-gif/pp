@@ -33,6 +33,8 @@
 
   --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-pixel: 'Pixelify Sans', ui-monospace, 'SFMono-Regular', monospace;
+  /* Cifras: el 5 y el 2 de la fuente pixelada se confunden con S y Z en tamaños pequeños. */
+  --font-num: var(--font-sans);
 
   /* Escala tipográfica (cuarta justa aproximada sobre 17px) */
   --fs-xs: 0.8125rem;

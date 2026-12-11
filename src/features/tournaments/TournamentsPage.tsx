@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Avatar } from '../../components/ui/Avatar';
 import { EmptyState } from '../../components/ui/States';
@@ -6,7 +7,8 @@ import { Reveal, stagger } from '../../motion/Reveal';
 import { EditionCard } from './EditionCard';
 
 export default function TournamentsPage() {
-  const { tournaments, playersById, ready } = useLeague();
+  const { tournaments, playersById, ready, user } = useLeague();
+  const isAdmin = user?.member?.role === 'admin';
   const list = [...tournaments].sort((a, b) => a.edition - b.edition);
   const champions = list.filter((t) => t.winnerId);
 
@@ -15,7 +17,12 @@ export default function TournamentsPage() {
       <PageHeader title="Torneos" lead="Todas las ediciones de la liga, con su formato, sus reglas y su campeón." biome="volcano" seed={88} />
       <section className="container section-pad">
         {ready.tournaments && list.length === 0 ? (
-          <EmptyState title="Todavía no hay torneos">Un admin puede crearlos desde la consola de Firebase o con el script de carga inicial.</EmptyState>
+          <EmptyState
+            title="Todavía no hay torneos"
+            action={isAdmin ? <Link to="/admin?seccion=torneos" className="btn btn--primary">Crear el primer torneo</Link> : undefined}
+          >
+            Quien administra la liga puede crearlos desde Administración.
+          </EmptyState>
         ) : (
           <Reveal className="editions-grid">
             {list.map((t, i) => (

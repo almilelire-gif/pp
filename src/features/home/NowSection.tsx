@@ -10,7 +10,7 @@ import { useLeagueSnapshot } from './useLeagueSnapshot';
 
 /**
  * Bloque 2 de la portada: todo lo del torneo en curso en un solo sitio
- * (cuadro, clasificación de la liguilla y últimos combates). Entre ediciones,
+ * (jornadas o cuadro, clasificación y últimos combates). Entre ediciones,
  * enseña cómo terminó la última y anuncia la siguiente si ya existe.
  */
 export function NowSection() {
@@ -25,6 +25,9 @@ export function NowSection() {
   const live = t?.status === 'live';
   const champion = t?.winnerId ? playersById.get(t.winnerId) : null;
   const recent = snap?.matches.slice(0, 5) ?? [];
+  const knockout = t?.knockout ?? false;
+  const day = snap?.day ?? null;
+  const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
   return (
     <section id="torneo" className="section now" aria-labelledby="now-title">
@@ -61,19 +64,31 @@ export function NowSection() {
       <Reveal className="container now__grid">
         <div className="panel now__panel ri" style={stagger(2)}>
           <div className="now__panel-head">
-            <h3 className="now__panel-title">Liguilla</h3>
-            <span className="now__panel-note">Los cuatro primeros pasan a semifinales</span>
+            <h3 className="now__panel-title">{knockout ? 'Liguilla' : 'Clasificación'}</h3>
+            <span className="now__panel-note">
+              {knockout ? 'Los cuatro primeros pasan a semifinales' : day ? `Tras la jornada ${day}` : 'Sin jornadas todavía'}
+            </span>
           </div>
           {loading ? (
             <Skeleton lines={6} />
           ) : (
             <ol className="now-table">
+              <li className="now-table__row now-table__head" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <span className="now-table__record">{knockout ? 'V-D' : 'DIF'}</span>
+                <span className="now-table__pts">PTS</span>
+              </li>
               {snap!.standings.map((r) => (
-                <li key={r.playerId} className="now-table__row" data-top={r.rank <= 4 ? '' : undefined}>
+                <li key={r.playerId} className="now-table__row" data-top={knockout && r.rank <= 4 ? '' : undefined}>
                   <span className="now-table__rank">{r.rank}</span>
                   <Avatar player={playersById.get(r.playerId)} size="s" />
-                  <span className="now-table__name">{name(r.playerId)}</span>
-                  <span className="now-table__record">{r.wins}-{r.losses}</span>
+                  <Link to={`/entrenadores/${r.playerId}`} className="now-table__name">{name(r.playerId)}</Link>
+                  <span className="now-table__record">
+                    {knockout ? `${r.wins}-${r.losses}` : signed(r.diff)}
+                    <span className="sr-only">{knockout ? ' victorias y derrotas' : ' de diferencia'}</span>
+                  </span>
                   <span className="now-table__pts">{r.points}<span className="sr-only"> puntos</span></span>
                 </li>
               ))}
@@ -92,7 +107,9 @@ export function NowSection() {
           {loading ? (
             <Skeleton lines={5} />
           ) : recent.length === 0 ? (
-            <p className="now__empty">Aún no se ha jugado ningún combate.</p>
+            <p className="now__empty">
+              {t?.carryOver ? `${t.carryOver.label}: solo hay el resumen de la tabla. Los combates aparecen aquí desde la jornada ${t.carryOver.matchdays + 1}.` : 'Aún no se ha jugado ningún combate.'}
+            </p>
           ) : (
             <ul className="now-results">
               {recent.map((m) => (
