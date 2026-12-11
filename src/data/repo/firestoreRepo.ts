@@ -31,7 +31,7 @@ import {
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { firebaseConfig, useEmulators } from '../../lib/firebase';
-import { matchdayFromRound, type Match, type MatchInput, type Member, type Player, type Post, type PostInput, type SessionUser, type Tournament } from '../types';
+import { matchdayFromRound, type AccessRequest, type Match, type MatchInput, type Member, type Player, type Post, type PostInput, type SessionUser, type Tournament } from '../types';
 import type { AuthGateway, Backend, LeagueRepository, OnError } from './types';
 
 /*
@@ -147,8 +147,47 @@ export function createFirestoreBackend(): Backend {
     replayUrl: input.replayUrl || null,
   });
 
+  const toRequest = (s: QueryDocumentSnapshot<DocumentData>): AccessRequest => {
+    const d = read(s) as Record<string, unknown>;
+    return {
+      uid: s.id,
+      displayName: (d.displayName as string) ?? 'Sin nombre',
+      playerId: (d.playerId as string) || null,
+      message: (d.message as string) ?? '',
+      createdAt: toDate(d.createdAt) ?? new Date(),
+    };
+  };
+
   const repo: LeagueRepository = {
     mode: 'firebase',
+    subscribeMembers: (cb, onError) =>
+      listen(query(collection(db, 'members')), (s) => ({ uid: s.id, playerId: null, ...s.data() }) as Member, cb, onError),
+    async saveMember({ uid, ...data }) {
+      await setDoc(doc(db, 'members', uid), { displayName: data.displayName, playerId: data.playerId || null, role: data.role });
+    },
+    async removeMember(uid) {
+      await deleteDoc(doc(db, 'members', uid));
+    },
+    subscribeAccessRequests: (cb, onError) =>
+      listen(query(collection(db, 'accessRequests'), orderBy('createdAt', 'desc')), toRequest, cb, onError),
+    subscribeMyAccessRequest: (uid, cb, onError) =>
+      onSnapshot(
+        doc(db, 'accessRequests', uid),
+        (s) => cb(s.exists() ? toRequest(s as QueryDocumentSnapshot<DocumentData>) : null),
+        (e) => onError(e),
+      ),
+    async requestAccess({ uid, displayName, playerId, message }) {
+      await setDoc(doc(db, 'accessRequests', uid), { displayName, playerId: playerId || null, message, createdAt: serverTimestamp() });
+    },
+    async approveAccess(request, { uid, displayName, playerId, role }) {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'members', uid), { displayName, playerId: playerId || null, role });
+      batch.delete(doc(db, 'accessRequests', request.uid));
+      await batch.commit();
+    },
+    async rejectAccess(uid) {
+      await deleteDoc(doc(db, 'accessRequests', uid));
+    },
     subscribePlayers: (cb, onError) => listen(query(collection(db, 'players'), orderBy('name')), toPlayer, cb, onError),
     subscribeTournaments: (cb, onError) =>
       listen(query(collection(db, 'tournaments'), orderBy('edition', 'desc')), toTournament, cb, onError),

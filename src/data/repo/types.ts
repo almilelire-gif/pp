@@ -1,4 +1,4 @@
-import type { Match, MatchInput, Player, Post, PostInput, PostStatus, SessionUser, Tournament } from '../types';
+import type { AccessRequest, Match, MatchInput, Member, Player, Post, PostInput, PostStatus, SessionUser, Tournament } from '../types';
 
 export type Unsubscribe = () => void;
 export type OnError = (error: Error) => void;
@@ -29,6 +29,18 @@ export interface LeagueRepository {
   savePlayer(player: Player): Promise<void>;
   /** Alta o edición de un torneo (solo admin). */
   saveTournament(t: Tournament): Promise<void>;
+
+  // ---- Administración ----
+  subscribeMembers(cb: (members: Member[]) => void, onError: OnError): Unsubscribe;
+  saveMember(member: Member): Promise<void>;
+  removeMember(uid: string): Promise<void>;
+  subscribeAccessRequests(cb: (requests: AccessRequest[]) => void, onError: OnError): Unsubscribe;
+  /** La solicitud propia (o `null`), para quien aún no es miembro. */
+  subscribeMyAccessRequest(uid: string, cb: (request: AccessRequest | null) => void, onError: OnError): Unsubscribe;
+  requestAccess(input: Omit<AccessRequest, 'createdAt'>): Promise<void>;
+  /** Da de alta al miembro y borra la solicitud, todo a la vez. */
+  approveAccess(request: AccessRequest, member: Member): Promise<void>;
+  rejectAccess(uid: string): Promise<void>;
 }
 
 export interface DemoAccount {

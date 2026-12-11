@@ -17,6 +17,7 @@ const TournamentPage = lazy(() => import('./features/tournaments/TournamentPage'
 const MatchdayPage = lazy(() => import('./features/matches/MatchdayPage'));
 const PlayersPage = lazy(() => import('./features/players/PlayersPage'));
 const PlayerPage = lazy(() => import('./features/players/PlayerPage'));
+const AdminPage = lazy(() => import('./features/admin/AdminPage'));
 const LoginPage = lazy(() => import('./features/auth/LoginPage'));
 const NotFoundPage = lazy(() => import('./features/NotFoundPage'));
 
@@ -36,6 +37,7 @@ const router = createBrowserRouter([
       { path: 'torneos/:id', element: <TournamentPage /> },
       { path: 'entrenadores', element: <PlayersPage /> },
       { path: 'entrenadores/:id', element: <PlayerPage /> },
+      { path: 'admin', element: <RequireMember><AdminPage /></RequireMember> },
       { path: 'entrar', element: <LoginPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

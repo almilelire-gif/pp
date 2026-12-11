@@ -1,5 +1,5 @@
 import { buildSeed, type SeedData } from '../seed';
-import { matchdayFromRound, type Match, type Player, type Post, type SessionUser, type Tournament } from '../types';
+import { matchdayFromRound, type AccessRequest, type Match, type Member, type Player, type Post, type SessionUser, type Tournament } from '../types';
 import type { AuthGateway, Backend, DemoAccount, LeagueRepository } from './types';
 
 /**
@@ -80,8 +80,52 @@ export function createDemoBackend(): Backend {
   };
   const uid = () => `demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
+  // Administración en el modo demo: miembros = cuentas de ejemplo, y una solicitud
+  // pendiente para que se pueda probar la aprobación.
+  let members: Member[] = [];
+  let requests: AccessRequest[] = [
+    { uid: 'demo-solicitud', displayName: 'Entrenador nuevo', playerId: null, message: 'Vengo de parte de Javi, ¿me dejáis apuntar combates?', createdAt: new Date() },
+  ];
+  const adminListeners = new Set<() => void>();
+  const emitAdmin = () => adminListeners.forEach((l) => l());
+  const watchAdmin = <T,>(select: () => T, cb: (v: T) => void) => {
+    const t = setTimeout(() => cb(select()), LATENCY);
+    const l = () => cb(select());
+    adminListeners.add(l);
+    return () => { clearTimeout(t); adminListeners.delete(l); };
+  };
+
   const repo: LeagueRepository = {
     mode: 'demo',
+    subscribeMembers: (cb) => watchAdmin(() => members, cb),
+    async saveMember(member) {
+      await wait();
+      members = members.some((m) => m.uid === member.uid) ? members.map((m) => (m.uid === member.uid ? member : m)) : [...members, member];
+      emitAdmin();
+    },
+    async removeMember(uid) {
+      await wait();
+      members = members.filter((m) => m.uid !== uid);
+      emitAdmin();
+    },
+    subscribeAccessRequests: (cb) => watchAdmin(() => requests, cb),
+    subscribeMyAccessRequest: (uid, cb) => watchAdmin(() => requests.find((r) => r.uid === uid) ?? null, cb),
+    async requestAccess(input) {
+      await wait();
+      requests = [...requests.filter((r) => r.uid !== input.uid), { ...input, createdAt: new Date() }];
+      emitAdmin();
+    },
+    async approveAccess(request, member) {
+      await wait();
+      requests = requests.filter((r) => r.uid !== request.uid);
+      members = [...members.filter((m) => m.uid !== member.uid), member];
+      emitAdmin();
+    },
+    async rejectAccess(uid) {
+      await wait();
+      requests = requests.filter((r) => r.uid !== uid);
+      emitAdmin();
+    },
     subscribePlayers: (cb) => watch((s) => s.players, cb),
     subscribeTournaments: (cb) => watch((s) => s.tournaments, cb),
     subscribeMatches: (cb) => watch((s) => s.matches, cb),
@@ -169,6 +213,7 @@ export function createDemoBackend(): Backend {
   };
 
   const accounts: DemoAccount[] = store.get().players.map((p) => ({ uid: `demo-${p.id}`, displayName: p.name, playerId: p.id }));
+  members = accounts.map((a) => ({ uid: a.uid, displayName: a.displayName, playerId: a.playerId, role: 'admin' }));
   const sessionListeners = new Set<(u: SessionUser | null) => void>();
   const toSession = (a: DemoAccount | null): SessionUser | null =>
     a && { uid: a.uid, displayName: a.displayName, photoURL: null, member: { uid: a.uid, displayName: a.displayName, playerId: a.playerId, role: 'admin' } };

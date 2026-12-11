@@ -17,24 +17,28 @@ export function Handheld({ snap }: { snap: Snapshot }) {
   const name = (id: string) => playersById.get(id)?.name ?? '???';
 
   const leader = snap?.standings[0] ?? null;
-  const featuredId = t?.status === 'finished' && t.winnerId ? t.winnerId : leader?.playerId ?? null;
+  // Sin nada jugado no hay líder: un 0-0 no se presume.
+  const started = Boolean(leader && (leader.matchdays > 0 || leader.played > 0));
+  const featuredId = t?.status === 'finished' && t.winnerId ? t.winnerId : started ? leader!.playerId : null;
   const featured = featuredId ? playersById.get(featuredId) ?? null : null;
+  const last = snap?.last ? `${snap.last.round}: ${name(snap.last.playerAId)} ${snap.last.scoreA}-${snap.last.scoreB} ${name(snap.last.playerBId)}` : null;
+  const next = t?.nextMatchLabel ? (t.nextMatchAt ? `${t.nextMatchLabel}: ${formatShortDate(t.nextMatchAt)}.` : `Se viene la ${t.nextMatchLabel}.`) : null;
 
   const lines: string[] = [];
-  if (t && featured) {
-    if (t.status === 'finished' && t.winnerId) {
+  if (t) {
+    if (t.status === 'finished' && featured) {
       lines.push(`¡${featured.name} es el campeón!`);
-      if (snap?.last) lines.push(`${snap.last.round}: ${name(snap.last.playerAId)} ${snap.last.scoreA}-${snap.last.scoreB} ${name(snap.last.playerBId)}`);
-    } else if (leader) {
+      if (last) lines.push(last);
+    } else if (featured && leader) {
       // Empate a puntos en cabeza: se cuenta, que es lo interesante.
       const tied = snap!.standings.filter((r) => r.points === leader.points && r.diff === leader.diff).length > 1;
       lines.push(`${featured.name} ${tied ? 'comparte' : 'lidera'} con ${leader.points} ${leader.points === 1 ? 'punto' : 'puntos'}.`);
-      if (t.nextMatchLabel && t.nextMatchAt) lines.push(`${t.nextMatchLabel}: ${formatShortDate(t.nextMatchAt)}.`);
-      else if (t.nextMatchLabel) lines.push(`Se viene la ${t.nextMatchLabel}.`);
-      else if (snap?.last) lines.push(`${snap.last.round}: ${name(snap.last.playerAId)} ${snap.last.scoreA}-${snap.last.scoreB} ${name(snap.last.playerBId)}`);
+      if (next ?? last) lines.push((next ?? last)!);
+    } else {
+      lines.push('Todavía no se ha jugado nada.');
+      if (next) lines.push(next);
     }
   }
-
 
   return (
     <aside className="handheld" aria-label="Estado del torneo actual">
@@ -43,24 +47,16 @@ export function Handheld({ snap }: { snap: Snapshot }) {
           <div className="lcd">
             <p className="lcd__row lcd__head" style={{ ['--l' as string]: 0 }}>
               <span>{t.name}</span>
-              <span className="lcd__status">{t.status === 'live' ? 'EN JUEGO' : 'FINAL'}</span>
+              <span className="lcd__status">{t.status === 'live' ? 'EN JUEGO' : t.status === 'upcoming' ? 'PRONTO' : 'FINAL'}</span>
             </p>
 
-            {featured ? (
-              <>
-                <GbStage player={featured} />
-                <div className="lcd__dialog">
-                  {lines.map((line, i) => (
-                    <p key={line} className="lcd__line" style={{ ['--l' as string]: i }}>{line}</p>
-                  ))}
-                  <span className="lcd__cursor" aria-hidden="true" />
-                </div>
-              </>
-            ) : (
-              <p className="lcd__row" style={{ ['--l' as string]: 1 }}>
-                <span className="lcd__label">Aún sin combates</span>
-              </p>
-            )}
+            {featured && <GbStage player={featured} />}
+            <div className={`lcd__dialog${featured ? '' : ' lcd__dialog--solo'}`}>
+              {lines.map((line, k) => (
+                <p key={line} className="lcd__line" style={{ ['--l' as string]: k }}>{line}</p>
+              ))}
+              <span className="lcd__cursor" aria-hidden="true" />
+            </div>
           </div>
         ) : (
           <p className="lcd lcd--boot">Cargando…</p>

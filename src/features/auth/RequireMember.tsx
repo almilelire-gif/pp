@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 import { useLeague } from '../../data/LeagueProvider';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Loading } from '../../components/ui/States';
+import { AccessRequestForm } from './AccessRequestForm';
 
 /** Solo deja pasar a miembros de la liga. Las reglas de Firestore aplican la misma condición en el servidor. */
 export function RequireMember({ children }: { children: ReactNode }) {
@@ -16,26 +17,30 @@ export function RequireMember({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <PageHeader title="Falta un paso para publicar" seed={9} />
+      <PageHeader title="Falta un paso" seed={9} />
       <section className="container narrow section-pad">
         <div className="panel notice">
           <p>
-            Has entrado como <strong>{user.displayName}</strong>, pero tu cuenta aún no está en la lista de miembros de la liga.
-            Pide a quien administre la web que te añada con este identificador:
+            Has entrado como <strong>{user.displayName}</strong>, pero tu cuenta aún no está en la lista de la liga.
+            Pide acceso y en cuanto lo aprueben podrás apuntar jornadas y publicar.
           </p>
-          <div className="notice__uid">
-            <code>{user.uid}</code>
-            <button
-              type="button"
-              className="btn btn--ghost btn--s"
-              onClick={async () => {
-                await navigator.clipboard.writeText(user.uid);
-                setCopied(true);
-              }}
-            >
-              {copied ? 'Copiado' : 'Copiar'}
-            </button>
-          </div>
+          <AccessRequestForm user={user} />
+          <details className="notice__more">
+            <summary>Si la administración te pide tu identificador</summary>
+            <div className="notice__uid">
+              <code>{user.uid}</code>
+              <button
+                type="button"
+                className="btn btn--ghost btn--s"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(user.uid);
+                  setCopied(true);
+                }}
+              >
+                {copied ? 'Copiado' : 'Copiar'}
+              </button>
+            </div>
+          </details>
           <p className="muted">Mientras tanto puedes consultar combates, clasificación y novedades sin restricciones.</p>
           <button type="button" className="btn btn--ghost" onClick={() => auth?.signOut()}>
             Entrar con otra cuenta

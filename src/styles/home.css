@@ -1427,3 +1427,7 @@
     justify-content: center;
   }
 }
+
+.lcd__dialog--solo {
+  margin-top: 40px;
+}

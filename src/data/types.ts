@@ -132,6 +132,16 @@ export interface Member {
   role: MemberRole;
 }
 
+/** Alguien con cuenta que pide entrar en la lista de la liga. El id es su uid. */
+export interface AccessRequest {
+  uid: string;
+  displayName: string;
+  /** Entrenador que dice ser, si lo eligió. */
+  playerId: string | null;
+  message: string;
+  createdAt: Date;
+}
+
 export interface SessionUser {
   uid: string;
   displayName: string;

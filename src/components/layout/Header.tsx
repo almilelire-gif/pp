@@ -94,6 +94,16 @@ export function Header() {
                   <p className="account__role">
                     {user.member ? (user.member.role === 'admin' ? 'Admin de la liga' : 'Miembro de la liga') : 'Sin permiso para publicar'}
                   </p>
+                  {player && (
+                    <Link role="menuitem" className="account__item" to={`/entrenadores/${player.id}`} onClick={() => setAccountOpen(false)}>
+                      Mi ficha
+                    </Link>
+                  )}
+                  {user.member?.role === 'admin' && (
+                    <Link role="menuitem" className="account__item" to="/admin" onClick={() => setAccountOpen(false)}>
+                      Administración
+                    </Link>
+                  )}
                   <button
                     type="button"
                     role="menuitem"
@@ -134,6 +144,7 @@ export function Header() {
           </NavLink>
         ))}
         {isMember && <NavLink to="/jornada" className="mobile-nav__link">Apuntar jornada</NavLink>}
+        {user?.member?.role === 'admin' && <NavLink to="/admin" className="mobile-nav__link">Administración</NavLink>}
         {isMember && <NavLink to="/publicar" className="mobile-nav__link">Publicar novedad</NavLink>}
       </nav>
     </header>

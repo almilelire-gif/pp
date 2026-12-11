@@ -220,6 +220,22 @@ async function main() {
   await expect('editor cambia la ficha de otro', false, () => updateDoc(doc(editor.db, 'players/p-otro'), { favoritePokemon: 'Magikarp' }));
   await expect('admin cambia la ficha de otro', true, () => updateDoc(doc(boss.db, 'players/p-otro'), { color: '#ffffff' }));
 
+  console.log('\nSolicitudes de acceso');
+  const req = (extra: Record<string, unknown> = {}) => ({ displayName: 'Quiero entrar', playerId: null, message: 'Soy yo', createdAt: serverTimestamp(), ...extra });
+  await expect('alguien sin permiso pide acceso', true, () => setDoc(doc(stranger.db, 'accessRequests', stranger.uid), req()));
+  await expect('pide acceso en nombre de otra cuenta', false, () => setDoc(doc(stranger.db, 'accessRequests', 'otra-cuenta'), req()));
+  await expect('mete campos de más (se hace admin)', false, () => setDoc(doc(stranger.db, 'accessRequests', stranger.uid), req({ role: 'admin' })));
+  await expect('editor lee las solicitudes', false, () => getDocs(collection(editor.db, 'accessRequests')));
+  await expect('admin lista las solicitudes', true, () => getDocs(query(collection(boss.db, 'accessRequests'), orderBy('createdAt', 'desc'))));
+  await expect('admin aprueba: alta y borrado en lote', true, async () => {
+    const batch = writeBatch(boss.db);
+    batch.set(doc(boss.db, 'members', stranger.uid), { displayName: 'Nuevo', playerId: null, role: 'editor' });
+    batch.delete(doc(boss.db, 'accessRequests', stranger.uid));
+    await batch.commit();
+  });
+  await expect('ya miembro, vuelve a pedir acceso', false, () => setDoc(doc(stranger.db, 'accessRequests', stranger.uid), req()));
+  await adb.doc(`members/${stranger.uid}`).delete();
+
   console.log('\nAdministración');
   await expect('editor se hace admin a sí mismo', false, () => updateDoc(doc(editor.db, 'members', editor.uid), { role: 'admin' }));
   await expect('editor crea un torneo', false, () => addDoc(collection(editor.db, 'tournaments'), { name: 'Pirata' }));

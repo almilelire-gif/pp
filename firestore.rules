@@ -31,6 +31,20 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ---------- Solicitudes de acceso ----------
+    // Quien entra con Google y no está en la lista puede pedir acceso (una solicitud por
+    // cuenta, con su uid como id). Solo los admins las ven todas y las resuelven.
+    match /accessRequests/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid && !isMember()
+        && request.resource.data.keys().hasOnly(['displayName', 'playerId', 'message', 'createdAt'])
+        && isStr(request.resource.data.displayName, 1, 60)
+        && isStr(request.resource.data.message, 0, 500)
+        && (request.resource.data.playerId == null || isStr(request.resource.data.playerId, 1, 80))
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
     // ---------- Jugadores ----------
     match /players/{playerId} {
       allow read: if true;

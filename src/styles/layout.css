@@ -144,7 +144,10 @@
 }
 
 .account__item {
+  display: block;
   width: 100%;
+  color: inherit;
+  text-decoration: none;
   margin-top: 6px;
   padding: 10px;
   border: 0;
