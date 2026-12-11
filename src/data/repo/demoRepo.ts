@@ -124,15 +124,31 @@ export function createDemoBackend(): Backend {
       store.set({ posts: store.get().posts.filter((p) => p.id !== id) });
     },
     async createMatch(input, author) {
+      const [id] = await repo.createMatches([input], author);
+      return id;
+    },
+    async createMatches(inputs, author) {
       await wait();
-      const match: Match = {
+      const created: Match[] = inputs.map((input) => ({
         ...input,
         id: uid(),
         winnerId: input.scoreA > input.scoreB ? input.playerAId : input.playerBId,
         createdBy: author.uid,
-      };
-      store.set({ matches: [match, ...store.get().matches] });
-      return match.id;
+      }));
+      store.set({ matches: [...created, ...store.get().matches] });
+      return created.map((m) => m.id);
+    },
+    async updateMatch(id, input) {
+      await wait();
+      store.set({
+        matches: store.get().matches.map((m) =>
+          m.id === id ? { ...m, ...input, winnerId: input.scoreA > input.scoreB ? input.playerAId : input.playerBId } : m,
+        ),
+      });
+    },
+    async deleteMatch(id) {
+      await wait();
+      store.set({ matches: store.get().matches.filter((m) => m.id !== id) });
     },
   };
 

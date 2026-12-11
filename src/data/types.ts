@@ -91,6 +91,8 @@ export interface Match {
   teamA: string[];
   teamB: string[];
   notes: string;
+  /** Enlace a la repetición (p. ej. de Showdown), si alguien la guardó. */
+  replayUrl?: string | null;
   createdBy: string;
 }
 

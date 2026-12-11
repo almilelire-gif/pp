@@ -28,6 +28,7 @@ import {
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
   type Firestore,
 } from 'firebase/firestore';
 
@@ -191,6 +192,14 @@ async function main() {
   await expect('enlace de repetición que no es https', false, () =>
     addDoc(collection(editor.db, 'matches'), match(editor.uid, { replayUrl: 'javascript:alert(1)' })),
   );
+  await expect('editor guarda una jornada entera de golpe (10 combates)', true, async () => {
+    const batch = writeBatch(editor.db);
+    const ids = ['p-a', 'p-b', 'p-c', 'p-d', 'p-e'];
+    for (let i = 0; i < ids.length; i++)
+      for (let k = i + 1; k < ids.length; k++)
+        batch.set(doc(collection(editor.db, 'matches')), match(editor.uid, { tournamentId: 'rules-liga', playerAId: ids[i], playerBId: ids[k], winnerId: ids[i], matchday: 5 }));
+    await batch.commit();
+  });
   await expect('editor corrige su combate', true, () =>
     updateDoc(doc(editor.db, 'matches', matchId), { scoreA: 1, scoreB: 2, winnerId: 'p-b' }),
   );

@@ -24,12 +24,13 @@ import {
   serverTimestamp,
   updateDoc,
   where,
+  writeBatch,
   type DocumentData,
   type Query,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { firebaseConfig, useEmulators } from '../../lib/firebase';
-import { matchdayFromRound, type Match, type Member, type Player, type Post, type PostInput, type SessionUser, type Tournament } from '../types';
+import { matchdayFromRound, type Match, type MatchInput, type Member, type Player, type Post, type PostInput, type SessionUser, type Tournament } from '../types';
 import type { AuthGateway, Backend, LeagueRepository, OnError } from './types';
 
 /*
@@ -78,6 +79,7 @@ const toMatch = (s: QueryDocumentSnapshot<DocumentData>): Match => {
     teamA: (d.teamA as string[]) ?? [],
     teamB: (d.teamB as string[]) ?? [],
     notes: (d.notes as string) ?? '',
+    replayUrl: (d.replayUrl as string) || null,
     matchday: typeof d.matchday === 'number' ? d.matchday : matchdayFromRound(d.stage as Match['stage'], d.round as string),
   };
 };
@@ -126,6 +128,24 @@ export function createFirestoreBackend(): Backend {
     updatedAt: serverTimestamp(),
   });
 
+  const matchData = (input: MatchInput) => ({
+    tournamentId: input.tournamentId,
+    stage: input.stage,
+    round: input.round,
+    matchday: input.matchday,
+    playedAt: Timestamp.fromDate(input.playedAt),
+    playerAId: input.playerAId,
+    playerBId: input.playerBId,
+    scoreA: Math.trunc(input.scoreA),
+    scoreB: Math.trunc(input.scoreB),
+    winnerId: input.scoreA > input.scoreB ? input.playerAId : input.playerBId,
+    format: input.format,
+    teamA: input.teamA,
+    teamB: input.teamB,
+    notes: input.notes,
+    replayUrl: input.replayUrl || null,
+  });
+
   const repo: LeagueRepository = {
     mode: 'firebase',
     subscribePlayers: (cb, onError) => listen(query(collection(db, 'players'), orderBy('name')), toPlayer, cb, onError),
@@ -166,24 +186,24 @@ export function createFirestoreBackend(): Backend {
       await deleteDoc(doc(db, 'posts', id));
     },
     async createMatch(input, author) {
-      const ref = await addDoc(collection(db, 'matches'), {
-        tournamentId: input.tournamentId,
-        stage: input.stage,
-        round: input.round,
-        matchday: input.matchday,
-        playedAt: Timestamp.fromDate(input.playedAt),
-        playerAId: input.playerAId,
-        playerBId: input.playerBId,
-        scoreA: Math.trunc(input.scoreA),
-        scoreB: Math.trunc(input.scoreB),
-        winnerId: input.scoreA > input.scoreB ? input.playerAId : input.playerBId,
-        format: input.format,
-        teamA: input.teamA,
-        teamB: input.teamB,
-        notes: input.notes,
-        createdBy: author.uid,
+      const [id] = await repo.createMatches([input], author);
+      return id;
+    },
+    async createMatches(inputs, author) {
+      const batch = writeBatch(db);
+      const ids = inputs.map((input) => {
+        const ref = doc(collection(db, 'matches'));
+        batch.set(ref, { ...matchData(input), createdBy: author.uid });
+        return ref.id;
       });
-      return ref.id;
+      await batch.commit();
+      return ids;
+    },
+    async updateMatch(id, input) {
+      await updateDoc(doc(db, 'matches', id), matchData(input));
+    },
+    async deleteMatch(id) {
+      await deleteDoc(doc(db, 'matches', id));
     },
   };
 

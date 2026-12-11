@@ -6,8 +6,10 @@ import { categoryLabel, type Match } from '../../data/types';
 import { formatDate, formatTime } from '../../lib/format';
 
 /** Ficha completa de un combate: marcador, equipos, notas, historial entre ambos y crónicas que lo citan. */
-export function MatchDetail({ match: m }: { match: Match }) {
-  const { playersById, tournamentsById, matches, posts } = useLeague();
+export function MatchDetail({ match: m, onEdit, onDelete }: { match: Match; onEdit?: () => void; onDelete?: () => void }) {
+  const { playersById, tournamentsById, matches, posts, user } = useLeague();
+  // Quien lo registró puede corregirlo o borrarlo; un admin, cualquiera (las reglas hacen lo mismo).
+  const canEdit = Boolean(user?.member && (m.createdBy === user.uid || user.member.role === 'admin'));
   const a = playersById.get(m.playerAId);
   const b = playersById.get(m.playerBId);
   const t = tournamentsById.get(m.tournamentId);
@@ -43,6 +45,11 @@ export function MatchDetail({ match: m }: { match: Match }) {
         Gana <strong>{playersById.get(m.winnerId)?.name}</strong> en formato {m.format.toLowerCase()}.
       </p>
       {m.notes && <blockquote className="match-detail__notes">{m.notes}</blockquote>}
+      {m.replayUrl && (
+        <p>
+          <a className="link" href={m.replayUrl} target="_blank" rel="noopener noreferrer">Ver la repetición</a>
+        </p>
+      )}
 
       <div className="detail__teams">
         <TeamList label={a?.name ?? '?'} team={m.teamA} />
@@ -74,6 +81,12 @@ export function MatchDetail({ match: m }: { match: Match }) {
               </li>
             ))}
           </ul>
+        </div>
+      )}
+      {canEdit && (onEdit || onDelete) && (
+        <div className="match-detail__actions">
+          {onEdit && <button type="button" className="btn btn--ghost btn--s" onClick={onEdit}>Corregir resultado</button>}
+          {onDelete && <button type="button" className="btn btn--danger btn--s" onClick={onDelete}>Borrar combate</button>}
         </div>
       )}
     </div>

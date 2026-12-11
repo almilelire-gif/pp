@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Dialog } from '../../components/ui/Dialog';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States';
 import { useLeague } from '../../data/LeagueProvider';
+import { useToast } from '../../components/ui/Toast';
 import {
   DEFAULT_FILTERS,
   filterMatches,
@@ -44,6 +45,26 @@ export default function MatchesPage() {
   const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState<Match | null>(null);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Match | null>(null);
+  const [deleting, setDeleting] = useState<Match | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { repo } = useLeague();
+  const toast = useToast();
+
+  const remove = async () => {
+    if (!deleting || !repo) return;
+    setBusy(true);
+    try {
+      await repo.deleteMatch(deleting.id);
+      toast('Combate borrado');
+      setDeleting(null);
+      setOpen(null);
+    } catch (err) {
+      toast(`No se ha podido borrar: ${(err as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [query, setQuery] = useState(filters.q);
 
@@ -104,9 +125,12 @@ export default function MatchesPage() {
     <>
       <PageHeader title="Historial de combates" lead="Cada combate de la liga, desde la primera jornada. Busca, filtra y abre cualquiera para ver los equipos." biome="coast" seed={64}>
         {isMember && (
-          <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
-            Registrar combate
-          </button>
+          <div className="page-header__actions">
+            <Link to="/jornada" className="btn btn--primary">Apuntar jornada</Link>
+            <button type="button" className="btn btn--glass" onClick={() => setCreating(true)}>
+              Registrar un combate suelto
+            </button>
+          </div>
         )}
       </PageHeader>
 
@@ -240,7 +264,13 @@ export default function MatchesPage() {
       </section>
 
       <Dialog open={!!open} onClose={() => setOpen(null)} title="Detalle del combate" variant="drawer">
-        {open && <MatchDetail match={open} />}
+        {open && (
+          <MatchDetail
+            match={matches.find((m) => m.id === open.id) ?? open}
+            onEdit={() => setEditing(matches.find((m) => m.id === open.id) ?? open)}
+            onDelete={() => setDeleting(open)}
+          />
+        )}
       </Dialog>
 
       <Dialog
@@ -262,6 +292,41 @@ export default function MatchesPage() {
             apply({ ...DEFAULT_FILTERS });
           }}
         />
+      </Dialog>
+
+      <Dialog
+        open={!!editing}
+        onClose={() => setEditing(null)}
+        title="Corregir combate"
+        footer={
+          <>
+            <button type="button" className="btn btn--ghost" onClick={() => setEditing(null)}>Cancelar</button>
+            <button type="submit" form="match-edit-form" className="btn btn--primary">Guardar cambios</button>
+          </>
+        }
+      >
+        {editing && <MatchForm key={editing.id} formId="match-edit-form" initial={editing} onDone={() => setEditing(null)} />}
+      </Dialog>
+
+      <Dialog
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        title="¿Borrar este combate?"
+        footer={
+          <>
+            <button type="button" className="btn btn--ghost" onClick={() => setDeleting(null)}>Cancelar</button>
+            <button type="button" className="btn btn--danger" onClick={remove} disabled={busy}>
+              {busy ? 'Borrando…' : 'Borrar combate'}
+            </button>
+          </>
+        }
+      >
+        {deleting && (
+          <p>
+            {playersById.get(deleting.playerAId)?.name} {deleting.scoreA}-{deleting.scoreB} {playersById.get(deleting.playerBId)?.name}, {deleting.round.toLowerCase()}.
+            La clasificación se recalcula al momento. No se puede deshacer.
+          </p>
+        )}
       </Dialog>
     </>
   );

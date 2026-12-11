@@ -66,9 +66,14 @@ export function Header() {
 
         <div className="site-header__actions">
           {isMember && (
-            <Link to="/publicar" className="btn btn--primary btn--s site-header__publish">
-              Publicar
-            </Link>
+            <>
+              <Link to="/jornada" className="btn btn--glass btn--s site-header__publish">
+                Apuntar jornada
+              </Link>
+              <Link to="/publicar" className="btn btn--primary btn--s site-header__publish">
+                Publicar
+              </Link>
+            </>
           )}
           {user ? (
             <div className="account" ref={accountRef}>
@@ -127,6 +132,7 @@ export function Header() {
             {n.label}
           </NavLink>
         ))}
+        {isMember && <NavLink to="/jornada" className="mobile-nav__link">Apuntar jornada</NavLink>}
         {isMember && <NavLink to="/publicar" className="mobile-nav__link">Publicar novedad</NavLink>}
       </nav>
     </header>

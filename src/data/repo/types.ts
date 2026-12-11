@@ -19,6 +19,10 @@ export interface LeagueRepository {
   setPostStatus(post: Post, status: PostStatus): Promise<void>;
   deletePost(id: string): Promise<void>;
   createMatch(input: MatchInput, author: SessionUser): Promise<string>;
+  /** Guarda varios combates de golpe (una jornada entera): o se guardan todos o ninguno. */
+  createMatches(inputs: MatchInput[], author: SessionUser): Promise<string[]>;
+  updateMatch(id: string, input: MatchInput): Promise<void>;
+  deleteMatch(id: string): Promise<void>;
 }
 
 export interface DemoAccount {

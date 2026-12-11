@@ -1,29 +1,34 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useToast } from '../../components/ui/Toast';
 import { useLeague } from '../../data/LeagueProvider';
-import { KNOCKOUT_ROUNDS, matchdayFromRound, type MatchInput } from '../../data/types';
+import { scoreProblem } from '../../data/jornada';
+import { KNOCKOUT_ROUNDS, matchdayFromRound, type Match, type MatchInput } from '../../data/types';
+import { parseTeam } from '../../lib/showdown';
 
 const toLocalInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-const parseTeam = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 6);
 
-/** Registrar un combate nuevo. El ganador se deduce del marcador (y las reglas de Firestore lo comprueban). */
-export function MatchForm({ onDone, formId }: { onDone: (id: string) => void; formId: string }) {
+/**
+ * Registrar un combate suelto o corregir uno existente (`initial`). El ganador se deduce
+ * del marcador, y las reglas de Firestore lo vuelven a comprobar.
+ */
+export function MatchForm({ onDone, formId, initial }: { onDone: (id: string) => void; formId: string; initial?: Match }) {
   const { tournaments, players, currentTournament, matches, repo, user } = useLeague();
   const toast = useToast();
   // El formulario puede montarse antes de que lleguen los torneos: sin elección
   // explícita, se usa el torneo en curso en cuanto esté disponible.
-  const [pickedTournament, setTournamentId] = useState('');
+  const [pickedTournament, setTournamentId] = useState(initial?.tournamentId ?? '');
   const tournamentId = pickedTournament || currentTournament?.id || tournaments[0]?.id || '';
   const t = tournaments.find((x) => x.id === tournamentId);
-  const [round, setRound] = useState('');
-  const [playedAt, setPlayedAt] = useState(toLocalInput(new Date()));
-  const [playerAId, setA] = useState('');
-  const [playerBId, setB] = useState('');
-  const [scoreA, setScoreA] = useState('2');
-  const [scoreB, setScoreB] = useState('0');
-  const [teamA, setTeamA] = useState('');
-  const [teamB, setTeamB] = useState('');
-  const [notes, setNotes] = useState('');
+  const [round, setRound] = useState(initial?.round ?? '');
+  const [playedAt, setPlayedAt] = useState(toLocalInput(initial?.playedAt ?? new Date()));
+  const [playerAId, setA] = useState(initial?.playerAId ?? '');
+  const [playerBId, setB] = useState(initial?.playerBId ?? '');
+  const [scoreA, setScoreA] = useState(String(initial?.scoreA ?? 2));
+  const [scoreB, setScoreB] = useState(String(initial?.scoreB ?? 1));
+  const [teamA, setTeamA] = useState(initial?.teamA.join(', ') ?? '');
+  const [teamB, setTeamB] = useState(initial?.teamB.join(', ') ?? '');
+  const [replayUrl, setReplayUrl] = useState(initial?.replayUrl ?? '');
+  const [notes, setNotes] = useState(initial?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -42,8 +47,9 @@ export function MatchForm({ onDone, formId }: { onDone: (id: string) => void; fo
     if (!round.trim()) return setError('Indica la ronda, por ejemplo "Jornada 3" o "Final".');
     if (!playerAId || !playerBId) return setError('Elige a los dos entrenadores.');
     if (playerAId === playerBId) return setError('Un entrenador no puede combatir contra sí mismo.');
-    if (!Number.isInteger(sa) || !Number.isInteger(sb) || sa < 0 || sb < 0 || sa > 9 || sb > 9) return setError('El marcador debe ser un número entero entre 0 y 9.');
-    if (sa === sb) return setError('No hay empates: el marcador tiene que tener un ganador.');
+    const problem = scoreProblem(t, sa, sb);
+    if (problem) return setError(problem);
+    if (replayUrl.trim() && !/^https:\/\/\S+$/.test(replayUrl.trim())) return setError('El enlace de la repetición tiene que empezar por https://.');
     if (!repo || !user) return setError('Necesitas entrar como miembro para registrar combates.');
 
     const stage = (KNOCKOUT_ROUNDS as readonly string[]).includes(round.trim()) ? 'eliminatoria' : 'grupo';
@@ -61,12 +67,19 @@ export function MatchForm({ onDone, formId }: { onDone: (id: string) => void; fo
       teamA: parseTeam(teamA),
       teamB: parseTeam(teamB),
       notes: notes.trim(),
+      replayUrl: replayUrl.trim() || null,
     };
     setSaving(true);
     try {
-      const id = await repo.createMatch(input, user);
-      toast('Combate registrado');
-      onDone(id);
+      if (initial) {
+        await repo.updateMatch(initial.id, input);
+        toast('Combate corregido');
+        onDone(initial.id);
+      } else {
+        const id = await repo.createMatch(input, user);
+        toast('Combate registrado');
+        onDone(id);
+      }
     } catch (err) {
       setError(`No se ha podido guardar: ${(err as Error).message}`);
     } finally {
@@ -110,13 +123,17 @@ export function MatchForm({ onDone, formId }: { onDone: (id: string) => void; fo
               <input type="number" inputMode="numeric" min={0} max={9} className="field__control field__control--score" value={score} onChange={(e) => setScore(e.target.value)} />
             </label>
             <label className="field">
-              <span className="field__label">Equipo (separado por comas)</span>
-              <input className="field__control" value={team} onChange={(e) => setTeam(e.target.value)} placeholder="Garchomp, Rotom, Gengar" />
+              <span className="field__label">Equipo</span>
+              <textarea className="field__control" rows={2} value={team} onChange={(e) => setTeam(e.target.value)} placeholder="Garchomp, Rotom, Gengar o el export de Showdown" />
             </label>
           </fieldset>
         ))}
       </div>
 
+      <label className="field">
+        <span className="field__label">Repetición</span>
+        <input type="url" className="field__control" value={replayUrl} onChange={(e) => setReplayUrl(e.target.value)} placeholder="https://replay.pokemonshowdown.com/…" />
+      </label>
       <label className="field">
         <span className="field__label">Notas</span>
         <textarea className="field__control" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Qué decidió el combate" />

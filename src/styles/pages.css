@@ -1459,3 +1459,298 @@
   justify-self: center;
   font-size: var(--fs-s);
 }
+
+/* ================= Apuntar jornada ================= */
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mday {
+  display: grid;
+  gap: 24px;
+}
+
+.mday__setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+  padding: 18px 20px;
+}
+
+.mday__who {
+  flex: 1 1 260px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.mday__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 24px;
+}
+
+.mday__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mday__pair {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.mday__pair.is-marked {
+  border-color: var(--grass-400);
+}
+
+.mday__pair.is-saved {
+  background: var(--sunken);
+}
+
+.mday__num {
+  color: var(--ink-3);
+  font-family: var(--font-pixel);
+  font-size: var(--fs-s);
+}
+
+.mday__side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mday__side--b {
+  justify-content: flex-end;
+}
+
+.mday__side.is-winner {
+  color: var(--win);
+}
+
+.mday__scores {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--sunken);
+}
+
+.mday__score {
+  position: relative;
+}
+
+.mday__score input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mday__score span {
+  display: block;
+  min-width: 48px;
+  padding: 7px 10px;
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  font-family: var(--font-pixel);
+  font-size: 17px;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, scale 0.15s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .mday__score span:hover {
+    background: var(--surface);
+  }
+}
+
+.mday__score:active span {
+  scale: 0.94;
+}
+
+.mday__score input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+
+.mday__score input:focus-visible + span {
+  outline: 3px solid var(--sky-600);
+  outline-offset: 2px;
+}
+
+.mday__saved {
+  display: grid;
+  justify-items: center;
+  font-family: var(--font-pixel);
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+.mday__saved .muted {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+}
+
+.mday__more {
+  grid-column: 2 / -1;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sky-800);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.mday__details {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+  padding-top: 6px;
+}
+
+.mday__aside {
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+  display: grid;
+  gap: 14px;
+}
+
+.mday__preview {
+  padding: 16px 18px;
+}
+
+.mday__preview-title {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.mday__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.mday__table th {
+  padding: 4px 0;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: left;
+}
+
+.mday__table abbr {
+  text-decoration: none;
+}
+
+.mday__table td {
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.mday__table th:nth-child(n + 3),
+.mday__table td:nth-child(n + 3) {
+  text-align: right;
+}
+
+.mday__gain {
+  color: var(--win);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.mday__submit {
+  display: grid;
+  gap: 8px;
+}
+
+.mday__progress {
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
+@media (max-width: 900px) {
+  .mday__layout {
+    grid-template-columns: 1fr;
+  }
+  .mday__aside {
+    position: static;
+  }
+  /* En el móvil el botón de guardar queda siempre a mano, pegado abajo. */
+  .mday {
+    padding-bottom: 160px;
+  }
+  .mday__submit {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: rgb(243 246 241 / 0.96);
+    box-shadow: 0 -10px 24px -18px rgb(22 32 43 / 0.4);
+  }
+}
+
+@media (max-width: 560px) {
+  .mday__pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 12px;
+  }
+  .mday__num {
+    display: none;
+  }
+  .mday__scores,
+  .mday__saved {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+  }
+  .mday__score {
+    flex: 1;
+  }
+  .mday__score span {
+    min-width: 0;
+  }
+  .mday__more,
+  .mday__details {
+    grid-column: 1 / -1;
+  }
+}
+
+.match-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
