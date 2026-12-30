@@ -1,0 +1,52 @@
+# Da de alta en la web los datos reales de src/data/fundadores.ts (entrenadores y
+# torneos) que aún no existan. Lo que ya existe no se toca: se edita desde Administración.
+# Se lanza al cambiar ese archivo, o a mano desde Actions («Datos reales»).
+name: Datos reales
+
+on:
+  push:
+    branches: [claude/stoic-pascal-d6g951]
+    paths: ['src/data/fundadores.ts']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: datos-reales
+  cancel-in-progress: false
+
+jobs:
+  alta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Comprobar la clave
+        if: env.HAS_KEY != 'true'
+        run: |
+          echo "::error::Falta el secreto FIREBASE_SERVICE_ACCOUNT; no se puede escribir en la web."
+          exit 1
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Preparar la clave
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/clave.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/clave.json" >> "$GITHUB_ENV"
+          echo "GOOGLE_CLOUD_PROJECT=$(jq -r .project_id "$RUNNER_TEMP/clave.json")" >> "$GITHUB_ENV"
+
+      - name: Dar de alta lo que falte
+        run: npx tsx scripts/seed.ts --real
+
+      - name: Borrar la clave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/clave.json"

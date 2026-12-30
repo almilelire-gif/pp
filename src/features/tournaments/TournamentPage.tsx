@@ -17,7 +17,7 @@ const STATUS = { live: 'En juego', finished: 'Terminado', upcoming: 'Próximamen
 
 export default function TournamentPage() {
   const { id } = useParams();
-  const { tournaments, matches, players, playersById, posts, ready } = useLeague();
+  const { tournaments, matches, players, playersById, posts, ready, isMember } = useLeague();
   const t = tournaments.find((x) => x.id === id);
   const tMatches = useMemo(() => matches.filter((m) => m.tournamentId === id), [matches, id]);
   const group = useMemo(() => (t ? tournamentStandings(t, matches, players) : []), [t, matches, players]);
@@ -35,6 +35,8 @@ export default function TournamentPage() {
   const carried = carryOverTotals(t);
   const day = lastMatchday(tMatches.filter((m) => m.stage === 'grupo')) ?? t.carryOver?.matchdays ?? null;
   const started = tMatches.length > 0 || carried.matches > 0;
+  // Cualquiera de la pandilla con cuenta apunta resultados mientras el torneo siga abierto.
+  const canRecord = isMember && t.status !== 'finished';
   const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
   const medal = medalFor(t);
   const awarded = hasMedal(t) && winner;
@@ -106,7 +108,10 @@ export default function TournamentPage() {
         {started ? (
           <LeagueGraph tournament={t} />
         ) : (
-          <EmptyState title="Aún no se ha jugado ningún combate">
+          <EmptyState
+            title="Aún no se ha jugado ningún combate"
+            action={canRecord ? <Link to={`/jornada?torneo=${t.id}`} className="btn btn--primary">Apuntar la primera jornada</Link> : undefined}
+          >
             {t.knockout ? 'El cuadro aparecerá con el primer resultado.' : 'Las jornadas aparecerán aquí en cuanto se apunte la primera.'}
           </EmptyState>
         )}
@@ -135,8 +140,11 @@ export default function TournamentPage() {
                 : `${day ? `Tras la jornada ${day}. ` : ''}${t.scoring === 'partidas' ? 'Un punto por partida ganada' : 'Puntos por combate ganado'}; si hay empate, manda la diferencia y después el enfrentamiento directo.`}
             </p>
             <div className="actions">
+              {canRecord && started && (
+                <Link to={`/jornada?torneo=${t.id}`} className="btn btn--primary btn--s">Apuntar resultados</Link>
+              )}
               {tMatches.length > 0 && (
-                <Link to={`/combates?torneo=${t.id}`} className="btn btn--primary btn--s">Ver los {tMatches.length} combates</Link>
+                <Link to={`/combates?torneo=${t.id}`} className={`btn ${canRecord ? 'btn--ghost' : 'btn--primary'} btn--s`}>Ver los {tMatches.length} combates</Link>
               )}
               <Link to={`/clasificacion?torneo=${t.id}`} className="btn btn--ghost btn--s">Clasificación de la edición</Link>
             </div>

@@ -3,7 +3,8 @@
  *
  * Dos juegos de datos:
  *   - De ejemplo (por defecto): seis entrenadores ficticios, cuatro ediciones y crónicas.
- *   - Reales (--real): los cinco de la pandilla y la Copa Fundadores tras la jornada 3.
+ *   - Reales (--real): los cinco de la pandilla, la Copa Fundadores tras la jornada 3
+ *     y el Torneo Pokémon Plus Ultra.
  *
  * Datos reales en el proyecto de verdad (el uso normal):
  *   GOOGLE_APPLICATION_CREDENTIALS=./service-account.json npm run seed:real
@@ -34,7 +35,7 @@
 import { existsSync } from 'node:fs';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getFirestore, type WriteBatch } from 'firebase-admin/firestore';
-import { COPA_FUNDADORES, REAL_PLAYERS } from '../src/data/fundadores';
+import { COPA_FUNDADORES, PLUS_ULTRA, REAL_PLAYERS } from '../src/data/fundadores';
 import { buildSeed } from '../src/data/seed';
 
 const args = new Set(process.argv.slice(2));
@@ -114,6 +115,7 @@ async function main() {
     };
     for (const p of REAL_PLAYERS) await write('players', p);
     await write('tournaments', COPA_FUNDADORES);
+    await write('tournaments', PLUS_ULTRA);
   } else if (!args.has('--only-admin') && !args.has('--reset')) {
     const existing = await db.collection('matches').limit(1).get();
     if (!existing.empty && !args.has('--force')) {

@@ -1,8 +1,9 @@
 import type { Player, Tournament } from './types';
 
 /**
- * Datos reales de la pandilla: los cinco entrenadores y la Copa Fundadores tal y
- * como estaba al terminar la jornada 3 (apuntada a mano, por eso va como resumen).
+ * Datos reales de la pandilla: los cinco entrenadores, la Copa Fundadores tal y
+ * como estaba al terminar la jornada 3 (apuntada a mano, por eso va como resumen)
+ * y el Torneo Pokémon Plus Ultra, que empieza de cero y se apunta desde la web.
  *
  * `npm run seed:real` sube esto a Firestore. Si falta un dato (un Pokémon favorito,
  * un lema) se deja vacío y cada uno lo completa después. La fecha de inicio es
@@ -54,4 +55,37 @@ export const COPA_FUNDADORES: Tournament = {
       { playerId: 'p-mile', gamesFor: 9, gamesAgainst: 27 },
     ],
   },
+};
+
+/**
+ * Segundo torneo de la pandilla. Mismo formato que la Copa Fundadores para empezar;
+ * se cambia desde Administración. Los resultados se apuntan desde la web («Apuntar jornada»).
+ */
+export const PLUS_ULTRA: Tournament = {
+  id: 'plus-ultra',
+  edition: 2,
+  name: 'Torneo Pokémon Plus Ultra',
+  season: '2026-27',
+  format: 'Individual, 3 partidas por combate',
+  status: 'live',
+  startDate: new Date(Date.UTC(2026, 11, 30)),
+  endDate: null,
+  biome: 'volcano',
+  description:
+    'El segundo torneo de la pandilla, más allá de todo límite. Cada jornada todos combaten contra todos, tres partidas por combate. Cada partida ganada es un punto.',
+  rules: [
+    { label: 'Jornadas', detail: 'Todos contra todos: diez combates por jornada.' },
+    { label: 'Combates', detail: 'Tres partidas por combate y se juegan todas: 3-0, 2-1, 1-2 o 0-3.' },
+    { label: 'Puntos', detail: 'Cada partida ganada suma un punto (PTS). Cada partida perdida cuenta en contra (PC).' },
+    { label: 'Desempate', detail: 'Primero la diferencia (DIF) y después el enfrentamiento directo entre los empatados.' },
+    { label: 'Resultados', detail: 'Los apunta cualquiera de la pandilla desde la web, en «Apuntar jornada».' },
+  ],
+  winnerId: null,
+  nextMatchAt: null,
+  nextMatchLabel: 'Jornada 1',
+  scoring: 'partidas',
+  gamesPerMatch: 3,
+  knockout: false,
+  playerIds: REAL_PLAYERS.map((p) => p.id),
+  carryOver: null,
 };
