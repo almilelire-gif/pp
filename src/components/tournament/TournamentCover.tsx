@@ -13,7 +13,7 @@ export function TournamentCover({ tournament: t, eager = false }: { tournament: 
   const own = COVERS[t.id];
   if (own) {
     return (
-      <span className="cover">
+      <span className="cover" style={{ aspectRatio: `${own.width} / ${own.height}` }}>
         <img
           className="cover__img"
           src={own.src}

@@ -3,7 +3,7 @@ import type { Player, Tournament } from './types';
 /**
  * Datos reales de la pandilla: los cinco entrenadores, la Copa Fundadores tal y
  * como estaba al terminar la jornada 3 (apuntada a mano, por eso va como resumen)
- * y el Torneo Pokémon Plus Ultra, que empieza de cero y se apunta desde la web.
+ * y la Copa Plus Ultra, que empieza de cero y se apunta desde la web.
  *
  * `npm run seed:real` sube esto a Firestore. Si falta un dato (un Pokémon favorito,
  * un lema) se deja vacío y cada uno lo completa después. La fecha de inicio es
@@ -64,7 +64,7 @@ export const COPA_FUNDADORES: Tournament = {
 export const PLUS_ULTRA: Tournament = {
   id: 'plus-ultra',
   edition: 2,
-  name: 'Torneo Pokémon Plus Ultra',
+  name: 'Copa Plus Ultra',
   season: '2026-27',
   format: 'Individual, 3 partidas por combate',
   status: 'live',

@@ -4,7 +4,7 @@
  * Dos juegos de datos:
  *   - De ejemplo (por defecto): seis entrenadores ficticios, cuatro ediciones y crónicas.
  *   - Reales (--real): los cinco de la pandilla, la Copa Fundadores tras la jornada 3
- *     y el Torneo Pokémon Plus Ultra.
+ *     y la Copa Plus Ultra.
  *
  * Datos reales en el proyecto de verdad (el uso normal):
  *   GOOGLE_APPLICATION_CREDENTIALS=./service-account.json npm run seed:real
@@ -39,6 +39,11 @@ import { COPA_FUNDADORES, PLUS_ULTRA, REAL_PLAYERS } from '../src/data/fundadore
 import { buildSeed } from '../src/data/seed';
 
 const args = new Set(process.argv.slice(2));
+
+/** Cambios puntuales sobre datos reales ya subidos (ver --real). */
+const FIXES: { col: string; id: string; when: Record<string, unknown>; set: Record<string, unknown> }[] = [
+  { col: 'tournaments', id: 'plus-ultra', when: { name: 'Torneo Pokémon Plus Ultra' }, set: { name: 'Copa Plus Ultra' } },
+];
 
 if (args.has('--emulators')) {
   // Mismo proyecto local que usa `npm run dev:emu`; nunca toca la nube.
@@ -114,6 +119,16 @@ async function main() {
       console.log(`  ${col}/${id}`);
     };
     for (const p of REAL_PLAYERS) await write('players', p);
+    // Correcciones de datos ya subidos: solo si el documento sigue tal y como se subió,
+    // para no pisar lo que se haya cambiado después desde Administración.
+    for (const fix of FIXES) {
+      const ref = db.collection(fix.col).doc(fix.id);
+      const snap = await ref.get();
+      if (snap.exists && Object.entries(fix.when).every(([k, v]) => snap.get(k) === v)) {
+        await ref.update(fix.set);
+        console.log(`  ${fix.col}/${fix.id} corregido: ${Object.keys(fix.set).join(', ')}`);
+      }
+    }
     await write('tournaments', COPA_FUNDADORES);
     await write('tournaments', PLUS_ULTRA);
   } else if (!args.has('--only-admin') && !args.has('--reset')) {

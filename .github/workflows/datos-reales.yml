@@ -1,12 +1,13 @@
 # Da de alta en la web los datos reales de src/data/fundadores.ts (entrenadores y
-# torneos) que aún no existan. Lo que ya existe no se toca: se edita desde Administración.
+# torneos) que aún no existan, y las correcciones puntuales de scripts/seed.ts (FIXES).
+# Lo demás que ya existe no se toca: se edita desde Administración.
 # Se lanza al cambiar ese archivo, o a mano desde Actions («Datos reales»).
 name: Datos reales
 
 on:
   push:
     branches: [claude/stoic-pascal-d6g951]
-    paths: ['src/data/fundadores.ts']
+    paths: ['src/data/fundadores.ts', 'scripts/seed.ts']
   workflow_dispatch:
 
 permissions:
