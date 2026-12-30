@@ -83,8 +83,25 @@ describe('seed', () => {
 });
 
 describe('Copa Fundadores (datos reales)', () => {
-  it('reproduce la tabla tras la jornada 3 a partir del resumen', async () => {
+  // La copa tal y como estaba en juego tras la jornada 3.
+  const enJuego = async () => {
+    const { REAL_PLAYERS, COPA_FUNDADORES: t, FUNDADORES_J3 } = await import('./fundadores');
+    const COPA_FUNDADORES = { ...t, status: 'live' as const, winnerId: null, endDate: null, carryOver: FUNDADORES_J3 };
+    return { REAL_PLAYERS, COPA_FUNDADORES };
+  };
+
+  it('la tabla final, tras la jornada 5, deja a Andres de campeón', async () => {
     const { REAL_PLAYERS, COPA_FUNDADORES } = await import('./fundadores');
+    const rows = tournamentStandings(COPA_FUNDADORES, [], REAL_PLAYERS);
+    expect(COPA_FUNDADORES).toMatchObject({ status: 'finished', winnerId: 'p-andres' });
+    expect(rows[0]).toMatchObject({ playerId: 'p-andres', matchdays: 5, points: 45 });
+    // 30 partidas por jornada y 12 por entrenador: los números cuadran.
+    expect(rows.reduce((s, r) => s + r.points, 0)).toBe(150);
+    expect(rows.every((r) => r.points + r.gamesAgainst === 60)).toBe(true);
+  });
+
+  it('reproduce la tabla tras la jornada 3 a partir del resumen', async () => {
+    const { REAL_PLAYERS, COPA_FUNDADORES } = await enJuego();
     const rows = tournamentStandings(COPA_FUNDADORES, [], REAL_PLAYERS);
     expect(rows.map((r) => [r.playerId, r.matchdays, r.points, r.gamesAgainst, r.diff])).toEqual([
       ['p-andres', 3, 27, 9, 18],
@@ -97,7 +114,7 @@ describe('Copa Fundadores (datos reales)', () => {
   });
 
   it('suma una jornada nueva encima del resumen y calcula el movimiento', async () => {
-    const { REAL_PLAYERS, COPA_FUNDADORES } = await import('./fundadores');
+    const { REAL_PLAYERS, COPA_FUNDADORES } = await enJuego();
     const ids = REAL_PLAYERS.map((p) => p.id);
     // Jornada 4 inventada solo para el test: Mile gana 3-0 todos sus combates, el resto 2-1 alternos.
     const j4: Match[] = [];

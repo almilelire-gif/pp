@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { COPA_FUNDADORES, REAL_PLAYERS } from '../../data/fundadores';
+import { COPA_FUNDADORES, FUNDADORES_J3, REAL_PLAYERS } from '../../data/fundadores';
 import { pairings } from '../../data/jornada';
 import { carryOverTotals } from '../../data/standings';
 import type { Match } from '../../data/types';
 import { buildGraph } from './graphModel';
 
-const t = COPA_FUNDADORES;
+// La copa en juego tras la jornada 3, antes de cerrarse.
+const t = { ...COPA_FUNDADORES, status: 'live' as const, winnerId: null, endDate: null, carryOver: FUNDADORES_J3 };
 
 function jornada(day: number, count = Infinity): Match[] {
   return pairings(t.playerIds).slice(0, count).map(([a, b], i) => ({

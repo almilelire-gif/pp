@@ -35,7 +35,7 @@
 import { existsSync } from 'node:fs';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getFirestore, type WriteBatch } from 'firebase-admin/firestore';
-import { COPA_FUNDADORES, PLUS_ULTRA, REAL_PLAYERS } from '../src/data/fundadores';
+import { COPA_FUNDADORES, FUNDADORES_FINAL, PLUS_ULTRA, REAL_PLAYERS } from '../src/data/fundadores';
 import { buildSeed } from '../src/data/seed';
 
 const args = new Set(process.argv.slice(2));
@@ -43,6 +43,20 @@ const args = new Set(process.argv.slice(2));
 /** Cambios puntuales sobre datos reales ya subidos (ver --real). */
 const FIXES: { col: string; id: string; when: Record<string, unknown>; set: Record<string, unknown> }[] = [
   { col: 'tournaments', id: 'plus-ultra', when: { name: 'Torneo Pokémon Plus Ultra' }, set: { name: 'Copa Plus Ultra' } },
+  // Cierre de la Copa Fundadores: campeón Andres, con la tabla final como resumen.
+  {
+    col: 'tournaments',
+    id: 'copa-fundadores',
+    when: { status: 'live', 'carryOver.matchdays': 3 },
+    set: {
+      status: 'finished',
+      winnerId: COPA_FUNDADORES.winnerId,
+      endDate: COPA_FUNDADORES.endDate,
+      nextMatchAt: null,
+      nextMatchLabel: null,
+      carryOver: FUNDADORES_FINAL,
+    },
+  },
 ];
 
 if (args.has('--emulators')) {
